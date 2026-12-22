@@ -15,12 +15,23 @@ export interface SiteVisit {
   phone: string;
 }
 
+export interface FeedDbStats {
+  dbPath: string;
+  dbSizeBytes: number;
+  totalRuns: number;
+  totalProjects: number;
+  baselineProjectsCount: number;
+  liveProjectsCount: number;
+  totalSources: number;
+  lastRunTimestamp: string | null;
+}
+
 interface EstateContextValue {
   globalSearch: string;
   setGlobalSearch: (q: string) => void;
   allProjects: PropertyProject[];
   liveProjects: PropertyProject[];
-  addLiveProjects: (items: PropertyProject[]) => number;
+  addLiveProjects: (items: PropertyProject[], options?: { skipPersist?: boolean }) => number;
   removeLiveProject: (id: string) => void;
   clearLiveProjects: () => void;
   compareIds: string[];
@@ -41,7 +52,9 @@ interface EstateContextValue {
   feedHistory: FeedRunRecord[];
   lastFeedRun: FeedRunRecord;
   recordFeedRun: (run: Omit<FeedRunRecord, 'id'>) => void;
+  applyServerFeedRun: (run: FeedRunRecord, stats?: FeedDbStats) => void;
   clearFeedHistory: () => void;
+  dbStats: FeedDbStats | null;
 }
 
 const DEFAULT_COMPARE = ['prestige-park-grove', 'sobha-neopolis', 'brigade-valencia'];
@@ -59,6 +72,7 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [feedHistory, setFeedHistory] = useState<FeedRunRecord[]>([INITIAL_BASELINE_RUN]);
+  const [dbStats, setDbStats] = useState<FeedDbStats | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -104,6 +118,26 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
         setHydrated(true);
       }
     });
+
+    // Hydrate feeds & live projects from SQLite database
+    fetch('/api/feeds')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.feedRuns) && data.feedRuns.length > 0) {
+          setFeedHistory(data.feedRuns);
+        }
+        if (Array.isArray(data.liveProjects)) {
+          setLiveProjects(data.liveProjects);
+        }
+        if (data.stats) {
+          setDbStats(data.stats);
+        }
+      })
+      .catch(() => {
+        // Keep localStorage state if backend is momentarily unreachable
+      });
+
     return () => {
       active = false;
     };
@@ -141,7 +175,7 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
   }, [toastMessage]);
 
   const addLiveProjects = useCallback(
-    (items: PropertyProject[]) => {
+    (items: PropertyProject[], options?: { skipPersist?: boolean }) => {
       const existingIds = new Set([
         ...PROPERTIES.map((p) => p.id),
         ...liveProjects.map((p) => p.id),
@@ -169,6 +203,20 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
           );
           return unique.length > 0 ? [...unique, ...prev] : prev;
         });
+        if (!options?.skipPersist) {
+          fetch('/api/feeds', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'upsert_projects', projects: fresh }),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data?.stats) setDbStats(data.stats);
+            })
+            .catch(() => {
+              // Local state already updated
+            });
+        }
         showToast(
           `Added ${fresh.length} live-sourced project${fresh.length === 1 ? '' : 's'} to inventory`
         );
@@ -185,6 +233,16 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
       setLiveProjects((prev) => prev.filter((p) => p.id !== id));
       setCompareIds((prev) => prev.filter((c) => c !== id));
       setSavedIds((prev) => prev.filter((s) => s !== id));
+      fetch(`/api/feeds?scope=project&id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.stats) setDbStats(data.stats);
+        })
+        .catch(() => {
+          // Local state already updated
+        });
       showToast('Removed live project');
     },
     [showToast]
@@ -192,19 +250,60 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
 
   const clearLiveProjects = useCallback(() => {
     setLiveProjects([]);
+    fetch('/api/feeds?scope=live', { method: 'DELETE' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.stats) setDbStats(data.stats);
+      })
+      .catch(() => {
+        // Local state already updated
+      });
     showToast('Cleared live-sourced projects');
   }, [showToast]);
+
+  const applyServerFeedRun = useCallback((run: FeedRunRecord, stats?: FeedDbStats) => {
+    setFeedHistory((prev) => {
+      const rest = prev.filter((item) => item.id !== run.id);
+      return [run, ...rest].slice(0, 60);
+    });
+    if (stats) {
+      setDbStats(stats);
+    }
+  }, []);
 
   const recordFeedRun = useCallback((run: Omit<FeedRunRecord, 'id'>) => {
     const entry: FeedRunRecord = {
       ...run,
       id: `feed-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     };
-    setFeedHistory((prev) => [entry, ...prev].slice(0, 40));
+    setFeedHistory((prev) => [entry, ...prev].slice(0, 60));
+    fetch('/api/feeds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'record_run', run: entry }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.stats) setDbStats(data.stats);
+      })
+      .catch(() => {
+        // Local state already updated
+      });
   }, []);
 
   const clearFeedHistory = useCallback(() => {
     setFeedHistory([INITIAL_BASELINE_RUN]);
+    fetch('/api/feeds?scope=history', { method: 'DELETE' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.feedRuns) && data.feedRuns.length > 0) {
+          setFeedHistory(data.feedRuns);
+        }
+        if (data?.stats) setDbStats(data.stats);
+      })
+      .catch(() => {
+        // Local state already updated
+      });
     showToast('Feed history reset to baseline record');
   }, [showToast]);
 
@@ -317,7 +416,9 @@ export function EstateProvider({ children }: { children: React.ReactNode }) {
         feedHistory,
         lastFeedRun,
         recordFeedRun,
+        applyServerFeedRun,
         clearFeedHistory,
+        dbStats,
       }}
     >
       {children}

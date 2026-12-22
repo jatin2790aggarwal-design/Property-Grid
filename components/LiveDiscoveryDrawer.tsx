@@ -81,15 +81,20 @@ export function LiveDiscoveryDrawer() {
     clearLiveProjects,
     lastFeedRun,
     recordFeedRun,
+    applyServerFeedRun,
   } = useEstate();
 
   const [builder, setBuilder] = useState('All Major Builders');
   const [area, setArea] = useState('Whitefield');
   const [customQuery, setCustomQuery] = useState('');
   const [count, setCount] = useState(5);
+  const [useWebSearch, setUseWebSearch] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quotaExhausted, setQuotaExhausted] = useState(false);
+  const [lastAttemptUsedSearch, setLastAttemptUsedSearch] = useState(true);
+  const [lastResultsUsedSearch, setLastResultsUsedSearch] = useState(true);
   const [results, setResults] = useState<PropertyProject[]>([]);
   const [citations, setCitations] = useState<Citation[]>([]);
   const [lastQuery, setLastQuery] = useState<string | null>(null);
@@ -106,8 +111,11 @@ export function LiveDiscoveryDrawer() {
 
   const existingNames = new Set(allProjects.map((p) => p.name.toLowerCase()));
 
-  const runDiscovery = async (e?: React.FormEvent) => {
+  const runDiscovery = async (e?: React.FormEvent, overrideUseSearch?: boolean) => {
     if (e) e.preventDefault();
+    const reqUseSearch = overrideUseSearch ?? useWebSearch;
+    setLastAttemptUsedSearch(reqUseSearch);
+    setQuotaExhausted(false);
     setLoading(true);
     setError(null);
     const t0 = Date.now();
@@ -124,25 +132,34 @@ export function LiveDiscoveryDrawer() {
           area,
           query: customQuery.trim() || undefined,
           count,
+          saveProjects: false,
+          useWebSearch: reqUseSearch,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         const msg = data?.error || 'Live search failed. Please retry.';
         setError(msg);
-        recordFeedRun({
-          timestamp: new Date().toISOString(),
-          sourceLabel: 'Google Search Grounding',
-          sourceUrls: [],
-          query: queryLabel,
-          builder,
-          area,
-          fetchedCount: 0,
-          addedCount: 0,
-          status: 'error',
-          errorMessage: msg,
-          durationMs: Date.now() - t0,
-        });
+        setQuotaExhausted(Boolean(data?.quotaExhausted || res.status === 429));
+        if (data?.feedRun) {
+          applyServerFeedRun(data.feedRun, data.stats);
+        } else {
+          recordFeedRun({
+            timestamp: new Date().toISOString(),
+            sourceLabel: reqUseSearch
+              ? 'Google Search Grounding'
+              : 'Gemini Model Knowledge (No Web Search)',
+            sourceUrls: [],
+            query: queryLabel,
+            builder,
+            area,
+            fetchedCount: 0,
+            addedCount: 0,
+            status: 'error',
+            errorMessage: msg,
+            durationMs: Date.now() - t0,
+          });
+        }
         return;
       }
 
@@ -150,26 +167,37 @@ export function LiveDiscoveryDrawer() {
       const fetchedCitations: Citation[] = Array.isArray(data.citations) ? data.citations : [];
       setResults(fetchedProjects);
       setCitations(fetchedCitations);
+      setLastResultsUsedSearch(data?.usedWebSearch !== false);
       setLastQuery(data.query || '');
       setLastTime(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
-      recordFeedRun({
-        timestamp: data.gatheredAt || new Date().toISOString(),
-        sourceLabel: data.sourcesSummary || 'Google Search Grounding',
-        sourceUrls: fetchedCitations.map((c) => c.url),
-        query: data.query || queryLabel,
-        builder,
-        area,
-        fetchedCount: fetchedProjects.length,
-        addedCount: 0,
-        status: 'success',
-        durationMs: typeof data.durationMs === 'number' ? data.durationMs : Date.now() - t0,
-      });
+      if (data?.feedRun) {
+        applyServerFeedRun(data.feedRun, data.stats);
+      } else {
+        recordFeedRun({
+          timestamp: data.gatheredAt || new Date().toISOString(),
+          sourceLabel:
+            data.sourcesSummary ||
+            (reqUseSearch
+              ? 'Google Search Grounding'
+              : 'Gemini Model Knowledge (No Web Search)'),
+          sourceUrls: fetchedCitations.map((c) => c.url),
+          query: data.query || queryLabel,
+          builder,
+          area,
+          fetchedCount: fetchedProjects.length,
+          addedCount: 0,
+          status: 'success',
+          durationMs: typeof data.durationMs === 'number' ? data.durationMs : Date.now() - t0,
+        });
+      }
     } catch {
       const msg = 'Network error reaching the backend discovery endpoint.';
       setError(msg);
       recordFeedRun({
         timestamp: new Date().toISOString(),
-        sourceLabel: 'Google Search Grounding',
+        sourceLabel: reqUseSearch
+          ? 'Google Search Grounding'
+          : 'Gemini Model Knowledge (No Web Search)',
         sourceUrls: [],
         query: queryLabel,
         builder,
@@ -315,45 +343,90 @@ export function LiveDiscoveryDrawer() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="bg-black text-white px-4 py-2.5 text-xs font-bold rounded-sm hover:bg-[#1c1b1b] disabled:opacity-60 transition-colors flex items-center gap-2 whitespace-nowrap"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Searching Live Sites...
-                    </>
-                  ) : (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      Gather Live Data
-                    </>
+              <div className="space-y-2.5 pt-1">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#0b1c30] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={useWebSearch}
+                    onChange={(e) => setUseWebSearch(e.target.checked)}
+                    className="accent-[#006d35] w-3.5 h-3.5"
+                  />
+                  Use Google Search grounding
+                  {!useWebSearch && (
+                    <span className="font-normal text-[#747878]">(model knowledge only)</span>
                   )}
-                </button>
+                </label>
 
-                {liveProjects.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
-                    type="button"
-                    onClick={clearLiveProjects}
-                    className="text-xs font-semibold text-[#747878] hover:text-[#ba1a1a] transition-colors"
+                    type="submit"
+                    disabled={loading}
+                    className="bg-black text-white px-4 py-2.5 text-xs font-bold rounded-sm hover:bg-[#1c1b1b] disabled:opacity-60 transition-colors flex items-center gap-2 whitespace-nowrap"
                   >
-                    Clear {liveProjects.length} added live project{liveProjects.length === 1 ? '' : 's'}
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        {useWebSearch ? 'Searching Live Sites...' : 'Gathering Listings...'}
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        {useWebSearch ? 'Gather Live Data' : 'Gather Without Search'}
+                      </>
+                    )}
                   </button>
-                )}
+
+                  {liveProjects.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearLiveProjects}
+                      className="text-xs font-semibold text-[#747878] hover:text-[#ba1a1a] transition-colors"
+                    >
+                      Clear {liveProjects.length} added live project{liveProjects.length === 1 ? '' : 's'}
+                    </button>
+                  )}
+                </div>
               </div>
             </form>
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
               {error && (
-                <div className="p-4 bg-[#ffdad6]/50 border border-[#ba1a1a]/30 rounded-sm flex items-start gap-2.5 text-xs text-[#93000a]">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold">Could not gather live data</p>
-                    <p className="mt-0.5 leading-relaxed">{error}</p>
+                <div className="p-4 bg-[#ffdad6]/50 border border-[#ba1a1a]/30 rounded-sm space-y-3 text-xs text-[#93000a]">
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">Could not gather live data</p>
+                      <p className="mt-0.5 leading-relaxed">{error}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pl-6">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => runDiscovery(undefined, lastAttemptUsedSearch)}
+                      className="px-3 py-1.5 bg-white border border-[#ba1a1a]/40 text-[#93000a] hover:bg-[#ffdad6]/60 rounded-sm font-bold flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Retry
+                    </button>
+                    {lastAttemptUsedSearch && (
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => {
+                          setUseWebSearch(false);
+                          runDiscovery(undefined, false);
+                        }}
+                        className={`px-3 py-1.5 rounded-sm font-bold whitespace-nowrap disabled:opacity-50 ${
+                          quotaExhausted
+                            ? 'bg-black text-white hover:bg-[#1c1b1b]'
+                            : 'bg-[#0b1c30] text-white hover:bg-black'
+                        }`}
+                      >
+                        Retry without Web Search
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -365,7 +438,7 @@ export function LiveDiscoveryDrawer() {
                     Ready to source live listings
                   </p>
                   <p className="text-xs text-[#444748] leading-relaxed">
-                    Your catalog already includes 18 verified Bengaluru projects from Prestige, Sobha, Brigade, Godrej, Puravankara, and Embassy. Run a search above to pull additional live projects with grounded web citations.
+                    Your SQLite-backed catalog currently includes {allProjects.length} verified Bengaluru projects across 15 reputed builders. Run a search above to pull additional live projects with grounded web citations.
                   </p>
                 </div>
               )}
@@ -374,9 +447,15 @@ export function LiveDiscoveryDrawer() {
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs text-[#444748]">
-                      Found <strong className="text-[#0b1c30]">{results.length}</strong> live results
+                      Found <strong className="text-[#0b1c30]">{results.length}</strong>{' '}
+                      {lastResultsUsedSearch ? 'live results' : 'model-knowledge listings'}
                       {lastTime ? ` · ${lastTime}` : ''}
                       {lastQuery ? ` · "${lastQuery}"` : ''}
+                      {!lastResultsUsedSearch && (
+                        <span className="block text-[11px] text-[#747878] mt-0.5">
+                          No live web search used — please verify RERA IDs &amp; pricing.
+                        </span>
+                      )}
                     </div>
                     {addableResults.length > 0 && (
                       <button

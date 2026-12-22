@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ai } from '@/lib/gemini';
 import {
+  getFeedDbStats,
+  insertFeedRun,
+  upsertLiveProjects,
+} from '@/lib/db';
+import {
   formatInrPin,
   formatInrShort,
   getAreaCoords,
@@ -9,6 +14,9 @@ import {
   type PropertyProject,
   type SkuType,
 } from '@/lib/properties';
+
+export const runtime = 'nodejs';
+const FEED_MODEL = 'gemini-3.5-flash-lite';
 
 interface RawDiscoveredProject {
   name?: string;
@@ -122,17 +130,14 @@ function extractJsonArray(text: string): RawDiscoveredProject[] {
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    if (!process.env.GEMINI_API_KEY) {
-      return NextResponse.json(
-        {
-          error:
-            'GEMINI_API_KEY is not configured on the server. Please configure it in Settings > Secrets.',
-        },
-        { status: 500 }
-      );
-    }
+  const startedAt = Date.now();
+  let reqBuilder = 'All Major Builders';
+  let reqArea = 'Bengaluru';
+  let targetDesc = 'Top residential builders in Bengaluru';
+  let saveProjects = true;
+  let useWebSearch = true;
 
+  try {
     const body = await req.json().catch(() => ({}));
     const rawBuilder =
       typeof body.builder === 'string' ? body.builder.trim().slice(0, 80) : '';
@@ -141,12 +146,63 @@ export async function POST(req: NextRequest) {
     const rawQuery =
       typeof body.query === 'string' ? body.query.trim().slice(0, 140) : '';
     const count = Math.min(8, Math.max(2, Number(body.count) || 5));
+    if (typeof body.saveProjects === 'boolean') {
+      saveProjects = body.saveProjects;
+    }
+    if (typeof body.useWebSearch === 'boolean') {
+      useWebSearch = body.useWebSearch;
+    }
 
-    const targetDesc = rawQuery
+    reqBuilder = rawBuilder || 'All Major Builders';
+    reqArea = rawArea || 'Bengaluru';
+    targetDesc = rawQuery
       ? rawQuery
-      : `${rawBuilder || 'top residential builders'} residential apartment projects in ${rawArea || 'Bengaluru'}`;
+      : `${reqBuilder} residential apartment projects in ${reqArea}`;
 
-    const prompt = `Search official builder websites, Karnataka RERA listings, and major Indian real estate portals (99acres, Magicbricks, Housing.com, SquareYards) in real time for up to ${count} real, verifiable residential projects matching: "${targetDesc}".
+    if (!process.env.GEMINI_API_KEY) {
+      const errorMsg =
+        'GEMINI_API_KEY is not configured on the server. Please configure it in Settings > Secrets.';
+      let feedRun = undefined;
+      let stats = undefined;
+      try {
+        feedRun = insertFeedRun({
+          timestamp: new Date().toISOString(),
+          sourceLabel: 'Google Search Grounding',
+          sourceUrls: [],
+          query: targetDesc,
+          builder: reqBuilder,
+          area: reqArea,
+          model: FEED_MODEL,
+          fetchedCount: 0,
+          addedCount: 0,
+          status: 'error',
+          errorMessage: errorMsg,
+          durationMs: Date.now() - startedAt,
+        });
+        stats = getFeedDbStats();
+      } catch {
+        // Keep returning the primary configuration error
+      }
+      return NextResponse.json(
+        { error: errorMsg, feedRun, stats },
+        { status: 500 }
+      );
+    }
+
+    const runSourceLabel = useWebSearch
+      ? 'Google Search Grounding'
+      : 'Gemini Model Knowledge (No Web Search)';
+    const runModelTag = useWebSearch ? FEED_MODEL : `${FEED_MODEL}:no-search`;
+
+    const promptIntro = useWebSearch
+      ? `Search official builder websites, Karnataka RERA listings, and major Indian real estate portals (99acres, Magicbricks, Housing.com, SquareYards) in real time for up to ${count} real, verifiable residential projects matching: "${targetDesc}".`
+      : `Using your existing knowledge (no live web search), list up to ${count} real residential projects matching: "${targetDesc}". Only include projects you know exist, use "Pending Verification" if unsure of the exact RERA ID, and omit sourceUrl if you are not certain of the exact link.`;
+
+    const promptOutro = useWebSearch
+      ? 'Be strictly grounded in search results and use realistic current INR pricing.'
+      : 'Use realistic INR market pricing estimates and do not fabricate URLs or RERA IDs.';
+
+    const prompt = `${promptIntro}
 
 Return ONLY a valid JSON array (no prose before or after) with objects using these exact keys:
 - "name": string (official project name)
@@ -172,23 +228,50 @@ Return ONLY a valid JSON array (no prose before or after) with objects using the
 - "metroDistance": string (e.g. "1.1 km · Yelachenahalli Metro")
 - "sourceUrl": string (https URL if known)
 
-Be strictly grounded in search results and use realistic current INR pricing.`;
+${promptOutro}`;
 
-    const startedAt = Date.now();
-    const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
-      input: prompt,
-      tools: [{ type: 'google_search' }],
-      store: false,
-      generation_config: {
-        thinking_level: 'low',
-      },
-    });
+    const interaction = useWebSearch
+      ? await ai.interactions.create({
+          model: FEED_MODEL,
+          input: prompt,
+          tools: [{ type: 'google_search' }],
+          store: false,
+        })
+      : await ai.interactions.create({
+          model: FEED_MODEL,
+          input: prompt,
+          response_format: { type: 'text', mime_type: 'application/json' },
+          store: false,
+        });
 
     const rawText = interaction.output_text ?? '';
     if (!rawText.trim()) {
+      const errorMsg = useWebSearch
+        ? 'Live search returned an empty response. Please try another query.'
+        : 'Feed pull returned an empty response. Please try another query.';
+      let feedRun = undefined;
+      let stats = undefined;
+      try {
+        feedRun = insertFeedRun({
+          timestamp: new Date().toISOString(),
+          sourceLabel: runSourceLabel,
+          sourceUrls: [],
+          query: targetDesc,
+          builder: reqBuilder,
+          area: reqArea,
+          model: runModelTag,
+          fetchedCount: 0,
+          addedCount: 0,
+          status: 'error',
+          errorMessage: errorMsg,
+          durationMs: Date.now() - startedAt,
+        });
+        stats = getFeedDbStats();
+      } catch {
+        // Ignore secondary DB logging errors
+      }
       return NextResponse.json(
-        { error: 'Live search returned an empty response. Please try another query.' },
+        { error: errorMsg, feedRun, stats },
         { status: 502 }
       );
     }
@@ -228,19 +311,20 @@ Be strictly grounded in search results and use realistic current INR pricing.`;
           .filter(Boolean)
       )
     );
-    const sourcesSummary =
-      sourceDomains.length > 0
-        ? sourceDomains.slice(0, 3).join(', ') +
-          (sourceDomains.length > 3 ? ` +${sourceDomains.length - 3}` : '')
-        : 'Google Search Grounding';
+    const sourcesSummary = !useWebSearch
+      ? 'Gemini Model Knowledge (No Web Search)'
+      : sourceDomains.length > 0
+      ? sourceDomains.slice(0, 3).join(', ') +
+        (sourceDomains.length > 3 ? ` +${sourceDomains.length - 3}` : '')
+      : 'Google Search Grounding';
 
     const projects: PropertyProject[] = rawItems
       .filter((item) => item && typeof item.name === 'string' && item.name.trim().length > 1)
       .slice(0, 8)
       .map((item, idx) => {
         const name = item.name!.trim();
-        const builder = (item.builder || rawBuilder || 'Verified Developer').trim();
-        const area = (item.area || rawArea || 'Bengaluru').trim();
+        const builder = (item.builder || (reqBuilder !== 'All Major Builders' ? reqBuilder : 'Verified Developer')).trim();
+        const area = (item.area || reqArea || 'Bengaluru').trim();
         const meta = getBuilderMeta(builder);
         const geo = getAreaCoords(area);
 
@@ -305,8 +389,10 @@ Be strictly grounded in search results and use realistic current INR pricing.`;
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '');
 
-        const citationUrl = sanitizeUrl(item.sourceUrl) || citations[idx % Math.max(1, citations.length)]?.url;
-        let hostLabel = 'Live Web Search';
+        const citationUrl = useWebSearch
+          ? sanitizeUrl(item.sourceUrl) || citations[idx % Math.max(1, citations.length)]?.url
+          : undefined;
+        let hostLabel = useWebSearch ? 'Live Web Search' : 'Model Knowledge (Unverified)';
         if (citationUrl) {
           try {
             hostLabel = new URL(citationUrl).hostname.replace(/^www\./, '');
@@ -387,13 +473,44 @@ Be strictly grounded in search results and use realistic current INR pricing.`;
         };
       });
 
+    const durationMs = Date.now() - startedAt;
+    const feedRunId = `feed-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const feedRun = insertFeedRun({
+      id: feedRunId,
+      timestamp: nowIso,
+      sourceLabel: sourcesSummary,
+      sourceUrls: citations.map((c) => c.url),
+      query: targetDesc,
+      builder: reqBuilder,
+      area: reqArea,
+      model: runModelTag,
+      fetchedCount: projects.length,
+      addedCount: 0,
+      status: 'success',
+      durationMs,
+    });
+
+    let addedCount = 0;
+    if (saveProjects && projects.length > 0) {
+      addedCount = upsertLiveProjects(projects, feedRun.id);
+    }
+    const updatedRun =
+      addedCount > 0
+        ? insertFeedRun({ ...feedRun, model: runModelTag, addedCount })
+        : feedRun;
+    const stats = getFeedDbStats();
+
     return NextResponse.json({
       projects,
       citations,
       sourcesSummary,
+      usedWebSearch: useWebSearch,
       gatheredAt: nowIso,
-      durationMs: Date.now() - startedAt,
+      durationMs,
       query: targetDesc,
+      feedRun: updatedRun,
+      addedCount,
+      stats,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unexpected server error.';
@@ -406,13 +523,45 @@ Be strictly grounded in search results and use realistic current INR pricing.`;
       message.toLowerCase().includes('api_key') ||
       message.toLowerCase().includes('permission_denied');
 
+    const friendlyError = isQuota
+      ? useWebSearch
+        ? 'Live search quota reached on Google Search grounding. You can retry without Web Search below or check your API key tier in Settings > Secrets.'
+        : 'API rate limit reached. Please wait a minute and retry, or check your API key tier in Settings > Secrets.'
+      : isAuth
+      ? 'Unable to authenticate with Gemini API. Please check GEMINI_API_KEY in Settings > Secrets.'
+      : `Live discovery failed: ${message}`;
+
+    let feedRun = undefined;
+    let stats = undefined;
+    try {
+      feedRun = insertFeedRun({
+        timestamp: new Date().toISOString(),
+        sourceLabel: useWebSearch
+          ? 'Google Search Grounding'
+          : 'Gemini Model Knowledge (No Web Search)',
+        sourceUrls: [],
+        query: targetDesc,
+        builder: reqBuilder,
+        area: reqArea,
+        model: useWebSearch ? FEED_MODEL : `${FEED_MODEL}:no-search`,
+        fetchedCount: 0,
+        addedCount: 0,
+        status: 'error',
+        errorMessage: friendlyError,
+        durationMs: Date.now() - startedAt,
+      });
+      stats = getFeedDbStats();
+    } catch {
+      // Ignore secondary DB logging errors
+    }
+
     return NextResponse.json(
       {
-        error: isQuota
-          ? 'Live search quota reached. Please retry shortly or check your API key tier in Settings > Secrets.'
-          : isAuth
-          ? 'Unable to authenticate with Gemini API. Please check GEMINI_API_KEY in Settings > Secrets.'
-          : `Live discovery failed: ${message}`,
+        error: friendlyError,
+        quotaExhausted: isQuota,
+        usedWebSearch: useWebSearch,
+        feedRun,
+        stats,
       },
       { status: isQuota ? 429 : isAuth ? 403 : 500 }
     );

@@ -89,7 +89,9 @@ export function AdminFeedConsole() {
     feedHistory,
     lastFeedRun,
     recordFeedRun,
+    applyServerFeedRun,
     clearFeedHistory,
+    dbStats,
     showToast,
   } = useEstate();
 
@@ -98,9 +100,18 @@ export function AdminFeedConsole() {
   const [customQuery, setCustomQuery] = useState('');
   const [count, setCount] = useState(5);
   const [autoMerge, setAutoMerge] = useState(true);
+  const [useWebSearch, setUseWebSearch] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quotaExhausted, setQuotaExhausted] = useState(false);
+  const [lastAttemptUsedSearch, setLastAttemptUsedSearch] = useState(true);
+  const [lastResultsUsedSearch, setLastResultsUsedSearch] = useState(true);
+  const [lastPullParams, setLastPullParams] = useState<{
+    builder: string;
+    area: string;
+    query: string;
+  } | null>(null);
   const [latestResults, setLatestResults] = useState<PropertyProject[]>([]);
   const [latestCitations, setLatestCitations] = useState<Citation[]>([]);
 
@@ -141,14 +152,23 @@ export function AdminFeedConsole() {
     return allProjects;
   }, [allProjects, provenanceFilter]);
 
-  const pullFeed = async (override?: { builder?: string; area?: string; query?: string }) => {
+  const pullFeed = async (override?: {
+    builder?: string;
+    area?: string;
+    query?: string;
+    useWebSearch?: boolean;
+  }) => {
     const reqBuilder = override?.builder ?? builder;
     const reqArea = override?.area ?? area;
     const reqQuery = override?.query ?? customQuery.trim();
+    const reqUseSearch = override?.useWebSearch ?? useWebSearch;
     const queryLabel =
       reqQuery ||
       `${reqBuilder === 'All Major Builders' ? 'All Major Builders' : reqBuilder} · ${reqArea}`;
 
+    setLastPullParams({ builder: reqBuilder, area: reqArea, query: reqQuery });
+    setLastAttemptUsedSearch(reqUseSearch);
+    setQuotaExhausted(false);
     setLoading(true);
     setError(null);
     const t0 = Date.now();
@@ -162,25 +182,34 @@ export function AdminFeedConsole() {
           area: reqArea,
           query: reqQuery || undefined,
           count,
+          saveProjects: autoMerge,
+          useWebSearch: reqUseSearch,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         const msg = data?.error || 'Live feed pull failed. Please retry.';
         setError(msg);
-        recordFeedRun({
-          timestamp: new Date().toISOString(),
-          sourceLabel: 'Google Search Grounding',
-          sourceUrls: [],
-          query: queryLabel,
-          builder: reqBuilder,
-          area: reqArea,
-          fetchedCount: 0,
-          addedCount: 0,
-          status: 'error',
-          errorMessage: msg,
-          durationMs: Date.now() - t0,
-        });
+        setQuotaExhausted(Boolean(data?.quotaExhausted || res.status === 429));
+        if (data?.feedRun) {
+          applyServerFeedRun(data.feedRun, data.stats);
+        } else {
+          recordFeedRun({
+            timestamp: new Date().toISOString(),
+            sourceLabel: reqUseSearch
+              ? 'Google Search Grounding'
+              : 'Gemini Model Knowledge (No Web Search)',
+            sourceUrls: [],
+            query: queryLabel,
+            builder: reqBuilder,
+            area: reqArea,
+            fetchedCount: 0,
+            addedCount: 0,
+            status: 'error',
+            errorMessage: msg,
+            durationMs: Date.now() - t0,
+          });
+        }
         return;
       }
 
@@ -188,24 +217,32 @@ export function AdminFeedConsole() {
       const citations: Citation[] = Array.isArray(data.citations) ? data.citations : [];
       setLatestResults(fetched);
       setLatestCitations(citations);
+      setLastResultsUsedSearch(data?.usedWebSearch !== false);
 
-      let addedCount = 0;
       if (autoMerge && fetched.length > 0) {
-        addedCount = addLiveProjects(fetched);
+        addLiveProjects(fetched, { skipPersist: true });
       }
 
-      recordFeedRun({
-        timestamp: data.gatheredAt || new Date().toISOString(),
-        sourceLabel: data.sourcesSummary || 'Google Search Grounding',
-        sourceUrls: citations.map((c) => c.url),
-        query: data.query || queryLabel,
-        builder: reqBuilder,
-        area: reqArea,
-        fetchedCount: fetched.length,
-        addedCount,
-        status: 'success',
-        durationMs: typeof data.durationMs === 'number' ? data.durationMs : Date.now() - t0,
-      });
+      if (data?.feedRun) {
+        applyServerFeedRun(data.feedRun, data.stats);
+      } else {
+        recordFeedRun({
+          timestamp: data.gatheredAt || new Date().toISOString(),
+          sourceLabel:
+            data.sourcesSummary ||
+            (reqUseSearch
+              ? 'Google Search Grounding'
+              : 'Gemini Model Knowledge (No Web Search)'),
+          sourceUrls: citations.map((c) => c.url),
+          query: data.query || queryLabel,
+          builder: reqBuilder,
+          area: reqArea,
+          fetchedCount: fetched.length,
+          addedCount: autoMerge ? fetched.length : 0,
+          status: 'success',
+          durationMs: typeof data.durationMs === 'number' ? data.durationMs : Date.now() - t0,
+        });
+      }
 
       if (!autoMerge && fetched.length > 0) {
         showToast(`Pulled ${fetched.length} projects for review`);
@@ -215,7 +252,9 @@ export function AdminFeedConsole() {
       setError(msg);
       recordFeedRun({
         timestamp: new Date().toISOString(),
-        sourceLabel: 'Google Search Grounding',
+        sourceLabel: reqUseSearch
+          ? 'Google Search Grounding'
+          : 'Gemini Model Knowledge (No Web Search)',
         sourceUrls: [],
         query: queryLabel,
         builder: reqBuilder,
@@ -386,6 +425,7 @@ export function AdminFeedConsole() {
           </p>
           <p className="text-xs text-[#747878] tabular-nums">
             {baselineCount} baseline · {liveProjects.length} live-pulled
+            {dbStats ? ` · SQLite (${Math.max(1, Math.round(dbStats.dbSizeBytes / 1024))} KB)` : ''}
           </p>
         </div>
 
@@ -414,15 +454,26 @@ export function AdminFeedConsole() {
               Fetch live residential listings from official builder sites, Karnataka RERA, and major property portals using Google Search grounding.
             </p>
           </div>
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#0b1c30] cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={autoMerge}
-              onChange={(e) => setAutoMerge(e.target.checked)}
-              className="accent-[#006d35] w-3.5 h-3.5"
-            />
-            Auto-merge new listings into inventory
-          </label>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#0b1c30] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={useWebSearch}
+                onChange={(e) => setUseWebSearch(e.target.checked)}
+                className="accent-[#006d35] w-3.5 h-3.5"
+              />
+              Use Google Search grounding
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#0b1c30] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoMerge}
+                onChange={(e) => setAutoMerge(e.target.checked)}
+                className="accent-[#006d35] w-3.5 h-3.5"
+              />
+              Auto-merge new listings into inventory
+            </label>
+          </div>
         </div>
 
         <form
@@ -556,11 +607,41 @@ export function AdminFeedConsole() {
         {(error || latestResults.length > 0) && (
           <div className="p-5 sm:p-6 space-y-4">
             {error && (
-              <div className="p-4 bg-[#ffdad6]/50 border border-[#ba1a1a]/30 rounded-sm flex items-start gap-2.5 text-xs text-[#93000a]">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold">Feed pull failed (logged in audit history)</p>
-                  <p className="mt-0.5 leading-relaxed">{error}</p>
+              <div className="p-4 bg-[#ffdad6]/50 border border-[#ba1a1a]/30 rounded-sm flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs text-[#93000a]">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Feed pull failed (logged in audit history)</p>
+                    <p className="mt-0.5 leading-relaxed">{error}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => pullFeed(lastPullParams ?? undefined)}
+                    className="px-3 py-1.5 bg-white border border-[#ba1a1a]/40 text-[#93000a] hover:bg-[#ffdad6]/60 rounded-sm font-bold flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    Retry
+                  </button>
+                  {lastAttemptUsedSearch && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setUseWebSearch(false);
+                        pullFeed({ ...(lastPullParams ?? {}), useWebSearch: false });
+                      }}
+                      className={`px-3 py-1.5 rounded-sm font-bold whitespace-nowrap disabled:opacity-50 ${
+                        quotaExhausted
+                          ? 'bg-black text-white hover:bg-[#1c1b1b]'
+                          : 'bg-[#0b1c30] text-white hover:bg-black'
+                      }`}
+                    >
+                      Retry without Web Search
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -571,6 +652,9 @@ export function AdminFeedConsole() {
                   <span>
                     Latest pull returned <strong className="text-[#0b1c30]">{latestResults.length}</strong> listings from{' '}
                     <strong className="text-[#0b1c30]">{lastFeedRun.sourceLabel}</strong>
+                    {!lastResultsUsedSearch && (
+                      <span className="text-[#747878]"> · verify RERA IDs &amp; pricing</span>
+                    )}
                   </span>
                   {latestCitations.length > 0 && (
                     <div className="flex flex-wrap items-center gap-3">
@@ -675,7 +759,8 @@ export function AdminFeedConsole() {
               Feed Pull History
             </h2>
             <p className="text-xs text-[#444748] mt-0.5">
-              Timestamped log showing when every feed was taken, which source responded, and how many projects were added.
+              Timestamped SQLite log showing when every feed was taken, which source responded, and how many projects were added.
+              {dbStats ? ` Stored in ${dbStats.dbPath} (${dbStats.totalRuns} run${dbStats.totalRuns === 1 ? '' : 's'}, ${dbStats.totalProjects} projects).` : ''}
             </p>
           </div>
           {feedHistory.length > 1 && (

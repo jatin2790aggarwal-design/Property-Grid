@@ -1,0 +1,548 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>EstateGrid | Geo-Map Explorer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#2f1500",
+                        "on-surface-variant": "#444748",
+                        "on-primary-fixed-variant": "#474646",
+                        "secondary-fixed": "#8df9a8",
+                        "surface-variant": "#d3e4fe",
+                        "on-surface": "#0b1c30",
+                        "error-container": "#ffdad6",
+                        "secondary": "#006d35",
+                        "outline-variant": "#c4c7c7",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#00210c",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#e5e2e1",
+                        "primary-fixed-dim": "#c8c6c5",
+                        "on-primary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "on-tertiary-container": "#c76c00",
+                        "background": "#f8f9ff",
+                        "primary-container": "#1c1b1b",
+                        "surface-container": "#e5eeff",
+                        "on-secondary-container": "#007439",
+                        "inverse-primary": "#c8c6c5",
+                        "tertiary-fixed-dim": "#ffb77d",
+                        "outline": "#747878",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-tint": "#5f5e5e",
+                        "on-tertiary-fixed-variant": "#6e3900",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#dce9ff",
+                        "inverse-surface": "#213145",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-primary-container": "#858383",
+                        "secondary-container": "#8df9a8",
+                        "surface-bright": "#f8f9ff",
+                        "on-tertiary-fixed": "#2f1500",
+                        "tertiary": "#000000",
+                        "secondary-fixed-dim": "#71dc8e",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-fixed": "#1c1b1b",
+                        "primary": "#000000",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary-fixed-variant": "#005226",
+                        "tertiary-fixed": "#ffdcc3",
+                        "surface-container-low": "#eff4ff",
+                        "on-background": "#0b1c30"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+        [hidden] { display: none !important; }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex">
+<!-- SideNavBar (Shared App Shell) -->
+<aside class="w-64 min-h-screen bg-surface-container-low flex flex-col border-r border-outline-variant/20 shrink-0">
+<div class="p-6 flex flex-col gap-1">
+<h1 class="text-primary font-headline font-extrabold text-xl tracking-tight">EstateGrid</h1>
+<p class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Property Discovery &amp; Inventory</p>
+</div>
+<nav class="mt-4 flex-grow px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../0a31079d689640afb380dd1a9711d9d9/index.html">
+<span class="material-symbols-outlined" data-icon="apartment">apartment</span>
+<span class="font-body text-sm font-medium">Property Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 bg-primary text-on-primary rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="map" style="font-variation-settings: &#39;FILL&#39; 1;">map</span>
+<span class="font-body text-sm font-medium">Geo-Map Explorer</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="compare_arrows">compare_arrows</span>
+<span class="font-body text-sm font-medium">Compare Properties</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+<span class="font-body text-sm font-medium">Floor Plans</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="domain">domain</span>
+<span class="font-body text-sm font-medium">Builders Directory</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant/20 flex items-center gap-3">
+<img alt="Homebuyer Profile" class="w-8 h-8 rounded-full bg-surface-container-highest" src="https://lh3.googleusercontent.com/aida/ALJJyrCsQl2qZTmXF7TJ8kbsP01-B34lF1KPOa9CBX--A54fH7l3pcjVOPFLtTP2GkIR-gR3vbF9YLBmMRHdJ0qYlTLBVmmu-xatreaQMztpB4BhQlNa7X4ZmyBYPW6-a3UVS6OMgnF-SMeR1agQrl6aCqMWlf3D3nSrBBpPMWSLnMZw4cSsEkunICd1xF21r6fiVgWdMCZy_06c2ssyrNXFa61ORxbajv8oyzhSBPT-uqQLIAo0og" data-stitch-original-src="c4d53507b3bb7e6e===../../assets/7ec75f59fe29b83b52765c9142a9c3655f07712d14a50d55ae01d68cc89dec4f.png">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Alex Morgan</span>
+<span class="text-[10px] text-on-surface-variant">Buyer Account</span>
+</div>
+</div>
+</aside>
+
+<!-- Main Content Area -->
+<main class="flex-grow flex flex-col min-w-0">
+<!-- TopNavBar (Shared App Shell) -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/20 flex items-center justify-between px-8 sticky top-0 z-20 shrink-0">
+<div class="flex items-center gap-8 flex-grow">
+<span class="font-headline font-bold text-lg text-primary">Geo-Map Explorer</span>
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input id="globalSearchInput" class="w-full bg-surface-container-low border-none rounded-sm py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/70" placeholder="Search Google Maps area, builder, or BHK..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="relative p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Notifications">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full border-2 border-surface-container-lowest"></span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Saved properties">
+<span class="material-symbols-outlined" data-icon="bookmark">bookmark</span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Help">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrD82nDzz2RT5RL3irsbKnwUM5xEPR8Rtmmhv7oqojLPTu-p1jQ0pX2mn0PO9mwMJtqSvu_QKhkYQ4xfazsNEBN4GPcdcR9lX6vSZxnoxCpgeyLvtmQ6bLUO_M0eMtfV13U0sPihv_hgwWMTaRHfTBzcSnO74vXO9c0ILd6saRBZUnVKjTrpTzRL6tB8l3_tnENnZH2O3MTDrZP3d4E6DFo-UKuv2IZymFiCTia5r7dLjx2K" data-stitch-original-src="25c64ab008317a8a===../../assets/3792c30a9114c78640bb7eebbf24cc8d94f7c872798a30f0455c23b3b802e63c.png">
+</div>
+</header>
+
+<!-- Workspace Content -->
+<div class="p-8 space-y-6 max-w-[1600px] mx-auto w-full flex-grow flex flex-col">
+<!-- Builder & Google Maps Filter Bar -->
+<section class="bg-surface-container-lowest p-4 rounded-sm shadow-sm border border-outline-variant/10 flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mr-2">Builder:</span>
+<button data-builder="All" class="builder-chip px-3 py-1.5 text-xs font-bold rounded-sm bg-primary text-on-primary transition-colors">All Builders</button>
+<button data-builder="Prestige Group" class="builder-chip px-3 py-1.5 text-xs font-medium rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">Prestige Group (2)</button>
+<button data-builder="Sobha Limited" class="builder-chip px-3 py-1.5 text-xs font-medium rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">Sobha Limited (2)</button>
+<button data-builder="Brigade Group" class="builder-chip px-3 py-1.5 text-xs font-medium rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">Brigade Group (1)</button>
+<button data-builder="Godrej Properties" class="builder-chip px-3 py-1.5 text-xs font-medium rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors">Godrej Properties (1)</button>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-1.5 border border-outline-variant/30 rounded-sm p-0.5 text-xs">
+<button data-sku="All" class="sku-chip px-2.5 py-1 bg-primary text-on-primary font-bold rounded-sm">All SKUs</button>
+<button data-sku="1BHK" class="sku-chip px-2.5 py-1 text-on-surface hover:bg-surface-container-low font-medium rounded-sm">1BHK</button>
+<button data-sku="2BHK" class="sku-chip px-2.5 py-1 text-on-surface hover:bg-surface-container-low font-medium rounded-sm">2BHK</button>
+<button data-sku="2.5BHK" class="sku-chip px-2.5 py-1 text-on-surface hover:bg-surface-container-low font-medium rounded-sm">2.5BHK</button>
+<button data-sku="3BHK" class="sku-chip px-2.5 py-1 text-on-surface hover:bg-surface-container-low font-medium rounded-sm">3BHK</button>
+<button data-sku="4BHK" class="sku-chip px-2.5 py-1 text-on-surface hover:bg-surface-container-low font-medium rounded-sm">4BHK</button>
+</div>
+</div>
+</section>
+
+<!-- Main Split View: Interactive Map + Property Inventory List -->
+<div class="grid grid-cols-12 gap-6 items-stretch">
+<!-- Left 8 Cols: Interactive Google Maps Geo-Explorer -->
+<div class="col-span-8 bg-surface-container-lowest rounded-sm overflow-hidden relative shadow-sm border border-outline-variant/10 min-h-[640px]">
+<img id="mapBaseImage" class="w-full h-full object-cover opacity-90 saturate-125 transition-transform duration-300" alt="Interactive metro area map showing builder property locations" src="https://lh3.googleusercontent.com/aida/ALJJyrCa3hXhe6U5inLcSf5REfEVMZF9JwqqaEN7RPFr_cJDE-YHCJkRgVyE20Mr-CdxaZFYNpXaZzTuy3HO9Pm_7qJdZ0iCcy90N1RMWentRhx36CROiII4KZ4RjlVgLGEpK3XHXdUlqc8d-wdlF3bj0Dc_Uss4rRmv7Zlxi8yeaEZnevjoYqOPheDt0z8rhISDn4__vZTgLCy8fBwW3q8o_y0St7IWJfDRghYYw4wFauB65Mnnog" data-stitch-original-src="8ec1f73c329ad570===../../assets/da1f18612259d6160285a7a9566a141107bb92a27aa5a138b4e675b4330f4137.png">
+
+<!-- Top-Left Google Maps Search & Area Overlay -->
+<div class="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-4 pointer-events-none">
+<div class="bg-surface-container-lowest/95 backdrop-blur-md px-3.5 py-2 rounded-sm shadow-md border border-outline-variant/20 flex items-center gap-2.5 w-80 pointer-events-auto">
+<span class="material-symbols-outlined text-secondary text-lg" data-icon="location_searching">location_searching</span>
+<input id="mapAreaSearch" class="w-full bg-transparent border-none p-0 text-xs font-medium text-on-surface focus:ring-0 placeholder:text-on-surface-variant" placeholder="Search Google Maps (e.g. Whitefield, Hebbal)..." type="text">
+</div>
+<div class="flex items-center gap-2 pointer-events-auto">
+<div class="bg-surface-container-lowest/95 backdrop-blur-md px-3 py-2 rounded-sm shadow-md border border-outline-variant/20 flex items-center gap-3 text-[11px] font-semibold">
+<span class="flex items-center gap-1.5 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Ready to Move</span>
+<span class="flex items-center gap-1.5 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Under Construction</span>
+</div>
+</div>
+</div>
+
+<!-- Interactive Map Pins Container -->
+<div id="mapPinsLayer" class="absolute inset-0 z-10">
+<!-- Pin 1: Prestige Park Grove (Whitefield) -->
+<button data-id="1" class="map-pin absolute top-[34%] left-[72%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-secondary text-on-secondary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Prestige · ₹95L+</span>
+<span class="w-2.5 h-2.5 bg-secondary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+<!-- Pin 2: Prestige Lakeside (Hebbal) -->
+<button data-id="2" class="map-pin absolute top-[20%] left-[44%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-primary text-on-primary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Prestige · ₹1.18 Cr+</span>
+<span class="w-2.5 h-2.5 bg-primary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+<!-- Pin 3: Sobha Neopolis (Panathur) -->
+<button data-id="3" class="map-pin absolute top-[54%] left-[68%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-primary text-on-primary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Sobha · ₹1.35 Cr+</span>
+<span class="w-2.5 h-2.5 bg-primary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+<!-- Pin 4: Sobha Royal Crest (Banashankari) -->
+<button data-id="4" class="map-pin absolute top-[66%] left-[30%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-secondary text-on-secondary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Sobha · ₹1.12 Cr+</span>
+<span class="w-2.5 h-2.5 bg-secondary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+<!-- Pin 5: Brigade Valencia (Electronic City) -->
+<button data-id="5" class="map-pin absolute top-[78%] left-[56%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-secondary text-on-secondary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Brigade · ₹78L+</span>
+<span class="w-2.5 h-2.5 bg-secondary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+<!-- Pin 6: Godrej Splendour (Sarjapur Road) -->
+<button data-id="6" class="map-pin absolute top-[62%] left-[80%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer" type="button">
+<span class="px-2.5 py-1 rounded-sm bg-primary text-on-primary text-[11px] font-bold shadow-md border border-white whitespace-nowrap group-hover:scale-105 transition-transform">Godrej · ₹98L+</span>
+<span class="w-2.5 h-2.5 bg-primary rotate-45 -mt-1.5 border-r border-b border-white"></span>
+</button>
+</div>
+
+<!-- Selected Property Floating Google Maps Detail Card (Bottom-Left) -->
+<div id="selectedPropertyCard" class="absolute bottom-4 left-4 z-20 w-96 bg-surface-container-lowest rounded-sm shadow-xl border border-outline-variant/20 p-4 space-y-3">
+<div class="flex items-start justify-between gap-3">
+<div>
+<span id="cardBuilder" class="text-[10px] font-bold uppercase tracking-widest text-secondary">Prestige Group</span>
+<h3 id="cardTitle" class="font-headline font-bold text-base text-on-surface">Prestige Park Grove</h3>
+<p id="cardArea" class="text-xs text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-xs" data-icon="location_on">location_on</span>
+<span>Whitefield · East Zone (12.9698° N, 77.7500° E)</span>
+</p>
+</div>
+<span id="cardStatus" class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm whitespace-nowrap">Ready to Move</span>
+</div>
+<div class="flex items-center justify-between text-xs border-y border-outline-variant/15 py-2">
+<div>
+<span class="text-on-surface-variant block text-[10px] uppercase font-bold">Completion</span>
+<span id="cardCompletion" class="font-semibold text-on-surface">Completed · Q4 2026</span>
+</div>
+<div class="text-right">
+<span class="text-on-surface-variant block text-[10px] uppercase font-bold">Available Units</span>
+<span id="cardUnits" class="font-semibold text-on-surface tabular-nums">24 Units</span>
+</div>
+</div>
+<div id="cardSkus" class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">1BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">3BHK</span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="bg-primary text-on-primary px-3 py-2 text-[11px] font-bold uppercase tracking-wider rounded-sm hover:bg-primary-container transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="architecture">architecture</span>
+View Floor Plan
+</button>
+<a id="googleMapsLink" href="https://maps.google.com/?q=Whitefield+Bengaluru" target="_blank" rel="noopener noreferrer" class="bg-surface-container-low text-on-surface border border-outline-variant/30 px-3 py-2 text-[11px] font-bold uppercase tracking-wider rounded-sm hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="open_in_new">open_in_new</span>
+Google Maps
+</a>
+</div>
+</div>
+
+<!-- Map Zoom Controls (Bottom-Right) -->
+<div class="absolute bottom-4 right-4 z-20 flex flex-col gap-1">
+<button id="zoomInBtn" class="w-10 h-10 bg-surface-container-lowest border border-outline-variant/20 flex items-center justify-center hover:bg-surface-container-low transition-colors shadow-sm" type="button" aria-label="Zoom in">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+<button id="zoomOutBtn" class="w-10 h-10 bg-surface-container-lowest border border-outline-variant/20 flex items-center justify-center hover:bg-surface-container-low transition-colors shadow-sm" type="button" aria-label="Zoom out">
+<span class="material-symbols-outlined text-sm" data-icon="remove">remove</span>
+</button>
+</div>
+</div>
+
+<!-- Right 4 Cols: Matching Properties List -->
+<div class="col-span-4 bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/10 flex flex-col">
+<div class="p-4 border-b border-outline-variant/15 flex items-center justify-between bg-surface-container-low/40">
+<div>
+<h2 class="font-headline font-bold text-base text-on-surface">Projects in Map View</h2>
+<p id="resultsCount" class="text-xs text-on-surface-variant">Showing 6 projects across 6 areas</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="tune">tune</span>
+</div>
+
+<div id="propertyList" class="divide-y divide-outline-variant/15 flex-grow">
+<!-- Property Item 1 -->
+<article data-id="1" class="property-item p-4 bg-surface-container-low/60 border-l-2 border-primary cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-secondary">Prestige Group</div>
+<h3 class="text-sm font-bold text-on-surface">Prestige Park Grove</h3>
+<div class="text-xs text-on-surface-variant">Whitefield · 24 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹95L+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Ready to Move · Q4 2026</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">1BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-1.5 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">3BHK</span>
+</div>
+</div>
+</article>
+
+<!-- Property Item 2 -->
+<article data-id="2" class="property-item p-4 cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Prestige Group</div>
+<h3 class="text-sm font-bold text-on-surface">Prestige Lakeside</h3>
+<div class="text-xs text-on-surface-variant">Hebbal · 19 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹1.18 Cr+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Under Construction · Exp. Jun 2027</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2.5BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">3BHK</span>
+</div>
+</div>
+</article>
+
+<!-- Property Item 3 -->
+<article data-id="3" class="property-item p-4 cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Sobha Limited</div>
+<h3 class="text-sm font-bold text-on-surface">Sobha Neopolis</h3>
+<div class="text-xs text-on-surface-variant">Panathur · 42 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹1.35 Cr+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Under Construction · Exp. Dec 2027</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">3BHK</span>
+<span class="px-1.5 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed-variant text-[10px] font-bold rounded-sm">4BHK</span>
+</div>
+</div>
+</article>
+
+<!-- Property Item 4 -->
+<article data-id="4" class="property-item p-4 cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-secondary">Sobha Limited</div>
+<h3 class="text-sm font-bold text-on-surface">Sobha Royal Crest</h3>
+<div class="text-xs text-on-surface-variant">Banashankari · 11 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹1.12 Cr+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Ready to Move · Completed</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2.5BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">3BHK</span>
+</div>
+</div>
+</article>
+
+<!-- Property Item 5 -->
+<article data-id="5" class="property-item p-4 cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-secondary">Brigade Group</div>
+<h3 class="text-sm font-bold text-on-surface">Brigade Valencia</h3>
+<div class="text-xs text-on-surface-variant">Electronic City · 18 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹78L+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Nearing Possession · Exp. Mar 2027</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">1BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2.5BHK</span>
+</div>
+</div>
+</article>
+
+<!-- Property Item 6 -->
+<article data-id="6" class="property-item p-4 cursor-pointer hover:bg-surface-container-low transition-colors space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Godrej Properties</div>
+<h3 class="text-sm font-bold text-on-surface">Godrej Splendour</h3>
+<div class="text-xs text-on-surface-variant">Sarjapur Road · 31 Units Left</div>
+</div>
+<span class="text-xs font-bold text-on-surface tabular-nums">₹98L+</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>New Launch · Exp. Aug 2028</span>
+<div class="flex gap-1">
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">2BHK</span>
+<span class="px-1.5 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">3BHK</span>
+</div>
+</div>
+</article>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+(function () {
+    const properties = [
+        { id: "1", builder: "Prestige Group", name: "Prestige Park Grove", area: "Whitefield · East Zone (12.9698° N, 77.7500° E)", status: "Ready to Move", completion: "Completed · Q4 2026", units: "24 Units", skus: ["1BHK", "2BHK", "3BHK"], mapsQuery: "Whitefield+Bengaluru" },
+        { id: "2", builder: "Prestige Group", name: "Prestige Lakeside", area: "Hebbal · North Zone (13.0358° N, 77.5970° E)", status: "Under Construction", completion: "Exp. Jun 2027", units: "19 Units", skus: ["2BHK", "2.5BHK", "3BHK"], mapsQuery: "Hebbal+Bengaluru" },
+        { id: "3", builder: "Sobha Limited", name: "Sobha Neopolis", area: "Panathur · Outer Ring Rd (12.9362° N, 77.7024° E)", status: "Under Construction", completion: "Exp. Dec 2027", units: "42 Units", skus: ["2BHK", "2.5BHK", "3BHK", "4BHK"], mapsQuery: "Panathur+Bengaluru" },
+        { id: "4", builder: "Sobha Limited", name: "Sobha Royal Crest", area: "Banashankari · South-West (12.9255° N, 77.5468° E)", status: "Ready to Move", completion: "Completed · Q3 2026", units: "11 Units", skus: ["2.5BHK", "3BHK"], mapsQuery: "Banashankari+Bengaluru" },
+        { id: "5", builder: "Brigade Group", name: "Brigade Valencia", area: "Electronic City · South Zone (12.8452° N, 77.6602° E)", status: "Nearing Possession", completion: "Exp. Mar 2027", units: "18 Units", skus: ["1BHK", "2BHK", "2.5BHK"], mapsQuery: "Electronic+City+Bengaluru" },
+        { id: "6", builder: "Godrej Properties", name: "Godrej Splendour", area: "Sarjapur Road · South-East (12.9102° N, 77.6871° E)", status: "New Launch", completion: "Exp. Aug 2028", units: "31 Units", skus: ["2BHK", "3BHK"], mapsQuery: "Sarjapur+Road+Bengaluru" }
+    ];
+
+    let activeBuilder = "All";
+    let activeSku = "All";
+    let searchTerm = "";
+    let selectedId = "1";
+    let zoomLevel = 1;
+
+    const builderChips = document.querySelectorAll(".builder-chip");
+    const skuChips = document.querySelectorAll(".sku-chip");
+    const mapPins = document.querySelectorAll(".map-pin");
+    const propertyItems = document.querySelectorAll(".property-item");
+    const resultsCount = document.getElementById("resultsCount");
+    const mapAreaSearch = document.getElementById("mapAreaSearch");
+    const globalSearchInput = document.getElementById("globalSearchInput");
+    const mapBaseImage = document.getElementById("mapBaseImage");
+
+    function selectProperty(id) {
+        const prop = properties.find(p => p.id === id);
+        if (!prop) return;
+        selectedId = id;
+
+        document.getElementById("cardBuilder").textContent = prop.builder;
+        document.getElementById("cardTitle").textContent = prop.name;
+        document.getElementById("cardArea").querySelector("span:last-child").textContent = prop.area;
+        document.getElementById("cardStatus").textContent = prop.status;
+        document.getElementById("cardCompletion").textContent = prop.completion;
+        document.getElementById("cardUnits").textContent = prop.units;
+        document.getElementById("googleMapsLink").href = "https://maps.google.com/?q=" + prop.mapsQuery;
+
+        const skusEl = document.getElementById("cardSkus");
+        skusEl.innerHTML = prop.skus.map(s => `<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[10px] font-bold rounded-sm">${s}</span>`).join("");
+
+        propertyItems.forEach(item => {
+            if (item.dataset.id === id) {
+                item.classList.add("bg-surface-container-low/60", "border-l-2", "border-primary");
+            } else {
+                item.classList.remove("bg-surface-container-low/60", "border-l-2", "border-primary");
+            }
+        });
+    }
+
+    function applyFilters() {
+        const term = searchTerm.trim().toLowerCase();
+        let visibleCount = 0;
+        let firstVisibleId = null;
+
+        properties.forEach(prop => {
+            const matchBuilder = activeBuilder === "All" || prop.builder === activeBuilder;
+            const matchSku = activeSku === "All" || prop.skus.includes(activeSku);
+            const matchSearch = !term || prop.name.toLowerCase().includes(term) || prop.builder.toLowerCase().includes(term) || prop.area.toLowerCase().includes(term) || prop.skus.some(s => s.toLowerCase().includes(term));
+            const visible = matchBuilder && matchSku && matchSearch;
+
+            const pin = document.querySelector(`.map-pin[data-id="${prop.id}"]`);
+            const item = document.querySelector(`.property-item[data-id="${prop.id}"]`);
+            if (pin) pin.hidden = !visible;
+            if (item) item.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+                if (!firstVisibleId) firstVisibleId = prop.id;
+            }
+        });
+
+        resultsCount.textContent = `Showing ${visibleCount} project${visibleCount === 1 ? "" : "s"} in view`;
+        if (firstVisibleId && (!properties.find(p => p.id === selectedId) || document.querySelector(`.property-item[data-id="${selectedId}"]`).hidden)) {
+            selectProperty(firstVisibleId);
+        }
+    }
+
+    builderChips.forEach(btn => {
+        btn.addEventListener("click", () => {
+            activeBuilder = btn.dataset.builder;
+            builderChips.forEach(c => {
+                c.classList.remove("bg-primary", "text-on-primary", "font-bold");
+                c.classList.add("bg-surface-container-low", "text-on-surface", "font-medium");
+            });
+            btn.classList.add("bg-primary", "text-on-primary", "font-bold");
+            btn.classList.remove("bg-surface-container-low", "text-on-surface", "font-medium");
+            applyFilters();
+        });
+    });
+
+    skuChips.forEach(btn => {
+        btn.addEventListener("click", () => {
+            activeSku = btn.dataset.sku;
+            skuChips.forEach(c => {
+                c.classList.remove("bg-primary", "text-on-primary", "font-bold");
+                c.classList.add("text-on-surface", "font-medium");
+            });
+            btn.classList.add("bg-primary", "text-on-primary", "font-bold");
+            btn.classList.remove("text-on-surface", "font-medium");
+            applyFilters();
+        });
+    });
+
+    mapPins.forEach(pin => pin.addEventListener("click", () => selectProperty(pin.dataset.id)));
+    propertyItems.forEach(item => item.addEventListener("click", () => selectProperty(item.dataset.id)));
+
+    [mapAreaSearch, globalSearchInput].forEach(input => {
+        input.addEventListener("input", (e) => {
+            searchTerm = e.target.value;
+            if (input === mapAreaSearch) globalSearchInput.value = searchTerm;
+            else mapAreaSearch.value = searchTerm;
+            applyFilters();
+        });
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+        zoomLevel = Math.min(1.4, zoomLevel + 0.15);
+        mapBaseImage.style.transform = `scale(${zoomLevel})`;
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        zoomLevel = Math.max(1, zoomLevel - 0.15);
+        mapBaseImage.style.transform = `scale(${zoomLevel})`;
+    });
+})();
+</script>
+
+</body></html>

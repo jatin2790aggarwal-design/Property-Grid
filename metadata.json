@@ -1,0 +1,6 @@
+{
+  "name": "EstateGrid",
+  "description": "Property discovery, builder inventory portal, geo-map explorer, interactive floor plan viewer with INR EMI calculator, and side-by-side comparison platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

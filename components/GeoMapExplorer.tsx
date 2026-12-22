@@ -1,0 +1,428 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import {
+  MapPin,
+  Search,
+  DraftingCompass,
+  ExternalLink,
+  Plus,
+  Minus,
+  RotateCcw,
+  SlidersHorizontal,
+  ArrowLeftRight,
+  Bookmark,
+} from 'lucide-react';
+import {
+  PROPERTIES,
+  ALL_SKUS,
+  getStatusTextClass,
+  type SkuType,
+} from '@/lib/properties';
+import { useEstate } from './EstateContext';
+
+const BUILDER_FILTERS = [
+  { id: 'All', label: 'All Builders' },
+  { id: 'Prestige Group', label: 'Prestige Group' },
+  { id: 'Sobha Limited', label: 'Sobha Limited' },
+  { id: 'Brigade Group', label: 'Brigade Group' },
+  { id: 'Godrej Properties', label: 'Godrej Properties' },
+];
+
+export function GeoMapExplorer() {
+  const searchParams = useSearchParams();
+  const initialBuilder = searchParams.get('builder') || 'All';
+  return <GeoMapExplorerInner key={initialBuilder} initialBuilder={initialBuilder} />;
+}
+
+function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
+  const { globalSearch, setGlobalSearch, compareIds, toggleCompare, savedIds, toggleSaved } =
+    useEstate();
+
+  const [activeBuilder, setActiveBuilder] = useState<string>(initialBuilder);
+  const [activeSku, setActiveSku] = useState<'All' | SkuType>('All');
+  const [areaSearch, setAreaSearch] = useState('');
+  const [selectedId, setSelectedId] = useState<string>('prestige-park-grove');
+  const [zoom, setZoom] = useState(1);
+
+  const builderCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    PROPERTIES.forEach((p) => {
+      counts[p.builder] = (counts[p.builder] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  const filtered = useMemo(() => {
+    const term = (areaSearch || globalSearch).trim().toLowerCase();
+    return PROPERTIES.filter((p) => {
+      const matchBuilder = activeBuilder === 'All' || p.builder === activeBuilder;
+      const matchSku = activeSku === 'All' || p.skus.includes(activeSku);
+      const matchTerm =
+        !term ||
+        p.name.toLowerCase().includes(term) ||
+        p.builder.toLowerCase().includes(term) ||
+        p.area.toLowerCase().includes(term) ||
+        p.zone.toLowerCase().includes(term) ||
+        p.skus.some((s) => s.toLowerCase().includes(term));
+      return matchBuilder && matchSku && matchTerm;
+    });
+  }, [activeBuilder, activeSku, areaSearch, globalSearch]);
+
+  const selectedProperty = useMemo(() => {
+    const inFiltered = filtered.find((p) => p.id === selectedId);
+    return inFiltered || filtered[0] || PROPERTIES[0];
+  }, [filtered, selectedId]);
+
+  const isSelectedCompared = compareIds.includes(selectedProperty.id);
+  const isSelectedSaved = savedIds.includes(selectedProperty.id);
+
+  return (
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
+      {/* Builder & SKU Filter Bar */}
+      <section className="bg-white p-4 rounded-sm shadow-sm border border-[#c4c7c7]/35 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-[#444748] mr-1">Builder:</span>
+          {BUILDER_FILTERS.map((b) => {
+            const active = activeBuilder === b.id;
+            const count = b.id === 'All' ? PROPERTIES.length : builderCounts[b.id] || 0;
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setActiveBuilder(b.id)}
+                className={`px-3 py-1.5 text-xs rounded-sm transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-black text-white font-bold'
+                    : 'bg-[#eff4ff] text-[#0b1c30] hover:bg-[#dce9ff] font-medium'
+                }`}
+              >
+                {b.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1 border border-[#c4c7c7]/50 rounded-sm p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setActiveSku('All')}
+            className={`px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap shrink-0 ${
+              activeSku === 'All'
+                ? 'bg-black text-white font-bold'
+                : 'text-[#444748] hover:bg-[#eff4ff] font-medium'
+            }`}
+          >
+            All SKUs
+          </button>
+          {ALL_SKUS.map((sku) => (
+            <button
+              key={sku}
+              type="button"
+              onClick={() => setActiveSku(sku)}
+              className={`px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap shrink-0 ${
+                activeSku === sku
+                  ? 'bg-black text-white font-bold'
+                  : 'text-[#444748] hover:bg-[#eff4ff] font-medium'
+              }`}
+            >
+              {sku}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Main Split View: Map + List */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left 8 Cols: Interactive Map Canvas */}
+        <div className="lg:col-span-8 bg-white rounded-sm overflow-hidden relative shadow-sm border border-[#c4c7c7]/35 min-h-[500px] lg:min-h-[650px]">
+          <img
+            src="/images/bengaluru-map.jpg"
+            alt="Interactive Bengaluru map with builder project markers"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover absolute inset-0 transition-transform duration-300 ease-out"
+            style={{ transform: `scale(${zoom})` }}
+          />
+
+          {/* Top Overlay: Search + Legend */}
+          <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+            <div className="bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-sm shadow-md border border-[#c4c7c7]/40 flex items-center gap-2.5 w-full sm:w-80 pointer-events-auto">
+              <Search className="w-4 h-4 text-[#006d35] shrink-0" />
+              <input
+                type="text"
+                value={areaSearch}
+                onChange={(e) => {
+                  setAreaSearch(e.target.value);
+                  setGlobalSearch(e.target.value);
+                }}
+                placeholder="Search corridor (Whitefield, Hebbal)..."
+                className="w-full bg-transparent text-xs font-medium text-[#0b1c30] focus:outline-none placeholder:text-[#747878]"
+              />
+            </div>
+
+            <div className="bg-white/95 backdrop-blur-sm px-3 py-2 rounded-sm shadow-md border border-[#c4c7c7]/40 flex items-center gap-4 text-xs font-semibold pointer-events-auto">
+              <span className="flex items-center gap-1.5 text-[#0b1c30] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#006d35]" />
+                Ready / Nearing
+              </span>
+              <span className="flex items-center gap-1.5 text-[#0b1c30] whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-full bg-black" />
+                Building / Launch
+              </span>
+            </div>
+          </div>
+
+          {/* Interactive Price Pins */}
+          <div className="absolute inset-0 z-10">
+            {filtered.map((prop) => {
+              const isSelected = prop.id === selectedProperty.id;
+              const isReady =
+                prop.status === 'Ready to Move' || prop.status === 'Nearing Possession';
+              return (
+                <button
+                  key={prop.id}
+                  type="button"
+                  onClick={() => setSelectedId(prop.id)}
+                  style={{ left: `${prop.mapX}%`, top: `${prop.mapY}%` }}
+                  className={`absolute -translate-x-1/2 -translate-y-full flex flex-col items-center transition-transform duration-150 ${
+                    isSelected ? 'scale-110 z-30' : 'hover:scale-105 z-10'
+                  }`}
+                >
+                  <span
+                    className={`px-2.5 py-1 rounded-sm text-[11px] font-bold shadow-md border border-white whitespace-nowrap tabular-nums ${
+                      isSelected
+                        ? 'bg-[#0b1c30] text-white ring-2 ring-[#8df9a8]'
+                        : isReady
+                        ? 'bg-[#006d35] text-white'
+                        : 'bg-black text-white'
+                    }`}
+                  >
+                    {prop.builder.split(' ')[0]} · {prop.startingPriceLabel}
+                  </span>
+                  <span
+                    className={`w-2.5 h-2.5 rotate-45 -mt-1.5 border-r border-b border-white ${
+                      isSelected
+                        ? 'bg-[#0b1c30]'
+                        : isReady
+                        ? 'bg-[#006d35]'
+                        : 'bg-black'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Floating Detail Card (Bottom-Left) */}
+          {filtered.length > 0 && (
+            <div className="absolute bottom-4 left-4 right-16 sm:right-auto sm:w-[390px] z-20 bg-white rounded-sm shadow-xl border border-[#c4c7c7]/50 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#006d35]">
+                    {selectedProperty.builder}
+                  </p>
+                  <h2 className="font-headline font-bold text-base text-[#0b1c30] truncate">
+                    {selectedProperty.name}
+                  </h2>
+                  <p className="text-xs text-[#444748] flex items-center gap-1 mt-0.5 truncate">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">
+                      {selectedProperty.area} · {selectedProperty.coordinates}
+                    </span>
+                  </p>
+                </div>
+                <span
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded-sm whitespace-nowrap shrink-0 ${getStatusTextClass(
+                    selectedProperty.status
+                  )}`}
+                >
+                  {selectedProperty.status}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 text-xs border-y border-[#c4c7c7]/25 py-2.5">
+                <div>
+                  <span className="text-[11px] text-[#444748] block">Completion</span>
+                  <span className="font-semibold text-[#0b1c30] tabular-nums">
+                    {selectedProperty.completion.replace('Completed · ', '')}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[11px] text-[#444748] block">Available</span>
+                  <span className="font-semibold text-[#0b1c30] tabular-nums">
+                    {selectedProperty.unitsLeft} Units
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[11px] text-[#444748] block">Rate</span>
+                  <span className="font-semibold text-[#0b1c30] tabular-nums">
+                    ₹{selectedProperty.pricePerSqft.toLocaleString('en-IN')}/sf
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#444748] font-medium tabular-nums">
+                SKUs: {selectedProperty.skus.join(' · ')}
+              </p>
+
+              <div className="flex items-center gap-2 pt-0.5">
+                <Link
+                  href={`/floor-plans?project=${selectedProperty.id}&sku=${selectedProperty.defaultSku}`}
+                  className="flex-1 bg-black text-white px-3 py-2 text-xs font-bold rounded-sm hover:bg-[#1c1b1b] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                >
+                  <DraftingCompass className="w-3.5 h-3.5" />
+                  Floor Plan
+                </Link>
+                <a
+                  href={`https://maps.google.com/?q=${selectedProperty.mapsQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 bg-[#eff4ff] text-[#0b1c30] border border-[#c4c7c7]/50 text-xs font-bold rounded-sm hover:bg-[#dce9ff] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Maps
+                </a>
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(selectedProperty.id)}
+                  aria-label="Toggle compare"
+                  title={isSelectedCompared ? 'In comparison' : 'Add to comparison'}
+                  className={`p-2 rounded-sm border transition-colors ${
+                    isSelectedCompared
+                      ? 'bg-[#8df9a8]/55 border-[#006d35]/40 text-[#005226]'
+                      : 'bg-white border-[#c4c7c7]/50 text-[#444748] hover:text-black'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleSaved(selectedProperty.id)}
+                  aria-label="Toggle bookmark"
+                  title={isSelectedSaved ? 'Saved' : 'Save project'}
+                  className={`p-2 rounded-sm border transition-colors ${
+                    isSelectedSaved
+                      ? 'bg-[#eff4ff] border-black/30 text-black'
+                      : 'bg-white border-[#c4c7c7]/50 text-[#444748] hover:text-black'
+                  }`}
+                >
+                  <Bookmark
+                    className="w-3.5 h-3.5"
+                    fill={isSelectedSaved ? 'currentColor' : 'none'}
+                  />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Zoom Controls */}
+          <div className="absolute bottom-4 right-4 z-20 flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))))}
+              aria-label="Zoom in"
+              className="w-9 h-9 bg-white border border-[#c4c7c7]/50 flex items-center justify-center hover:bg-[#eff4ff] transition-colors rounded-sm shadow-sm"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))}
+              aria-label="Zoom out"
+              className="w-9 h-9 bg-white border border-[#c4c7c7]/50 flex items-center justify-center hover:bg-[#eff4ff] transition-colors rounded-sm shadow-sm"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              aria-label="Reset zoom"
+              className="w-9 h-9 bg-white border border-[#c4c7c7]/50 flex items-center justify-center hover:bg-[#eff4ff] transition-colors rounded-sm shadow-sm"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right 4 Cols: Synchronized Projects List */}
+        <div className="lg:col-span-4 bg-white rounded-sm shadow-sm border border-[#c4c7c7]/35 flex flex-col max-h-[650px]">
+          <div className="p-4 border-b border-[#c4c7c7]/30 flex items-center justify-between bg-[#eff4ff]/50 shrink-0">
+            <div>
+              <h1 className="font-headline font-bold text-base text-[#0b1c30]">
+                Projects in Map View
+              </h1>
+              <p className="text-xs text-[#444748] tabular-nums">
+                Showing {filtered.length} project{filtered.length === 1 ? '' : 's'}
+              </p>
+            </div>
+            <SlidersHorizontal className="w-4 h-4 text-[#444748]" />
+          </div>
+
+          <div className="divide-y divide-[#c4c7c7]/25 overflow-y-auto flex-1 custom-scrollbar">
+            {filtered.length === 0 ? (
+              <div className="p-8 text-center space-y-2">
+                <p className="text-sm font-semibold text-[#0b1c30]">No projects found</p>
+                <p className="text-xs text-[#444748]">
+                  Adjust your builder, SKU, or corridor filter to see results.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveBuilder('All');
+                    setActiveSku('All');
+                    setAreaSearch('');
+                    setGlobalSearch('');
+                  }}
+                  className="mt-2 bg-black text-white px-3.5 py-2 text-xs font-bold rounded-sm"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+            ) : (
+              filtered.map((prop) => {
+                const isSelected = prop.id === selectedProperty.id;
+                return (
+                  <button
+                    key={prop.id}
+                    type="button"
+                    onClick={() => setSelectedId(prop.id)}
+                    className={`w-full text-left p-4 transition-colors space-y-2 block ${
+                      isSelected
+                        ? 'bg-[#eff4ff] ring-1 ring-inset ring-black/20'
+                        : 'hover:bg-[#eff4ff]/45'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#006d35] truncate">
+                          {prop.builder}
+                        </p>
+                        <p className="text-sm font-bold text-[#0b1c30] truncate">
+                          {prop.name}
+                        </p>
+                        <p className="text-xs text-[#444748] tabular-nums">
+                          {prop.area} · {prop.unitsLeft} Units Left
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-[#0b1c30] tabular-nums whitespace-nowrap">
+                        {prop.startingPriceLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#444748]">
+                      <span className="truncate">{prop.completion}</span>
+                      <span className="font-medium text-[#0b1c30] whitespace-nowrap">
+                        {prop.skus.slice(0, 3).join(' · ')}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

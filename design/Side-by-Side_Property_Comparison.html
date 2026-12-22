@@ -1,0 +1,373 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>EstateGrid | Compare Properties</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#2f1500",
+                        "on-surface-variant": "#444748",
+                        "on-primary-fixed-variant": "#474646",
+                        "secondary-fixed": "#8df9a8",
+                        "surface-variant": "#d3e4fe",
+                        "on-surface": "#0b1c30",
+                        "error-container": "#ffdad6",
+                        "secondary": "#006d35",
+                        "outline-variant": "#c4c7c7",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#00210c",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#e5e2e1",
+                        "primary-fixed-dim": "#c8c6c5",
+                        "on-primary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "on-tertiary-container": "#c76c00",
+                        "background": "#f8f9ff",
+                        "primary-container": "#1c1b1b",
+                        "surface-container": "#e5eeff",
+                        "on-secondary-container": "#007439",
+                        "inverse-primary": "#c8c6c5",
+                        "tertiary-fixed-dim": "#ffb77d",
+                        "outline": "#747878",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-tint": "#5f5e5e",
+                        "on-tertiary-fixed-variant": "#6e3900",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#dce9ff",
+                        "inverse-surface": "#213145",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-primary-container": "#858383",
+                        "secondary-container": "#8df9a8",
+                        "surface-bright": "#f8f9ff",
+                        "on-tertiary-fixed": "#2f1500",
+                        "tertiary": "#000000",
+                        "secondary-fixed-dim": "#71dc8e",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-fixed": "#1c1b1b",
+                        "primary": "#000000",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary-fixed-variant": "#005226",
+                        "tertiary-fixed": "#ffdcc3",
+                        "surface-container-low": "#eff4ff",
+                        "on-background": "#0b1c30"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+        [hidden] { display: none !important; }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex">
+<!-- SideNavBar (Shared App Shell) -->
+<aside class="w-64 min-h-screen bg-surface-container-low flex flex-col border-r border-outline-variant/20 shrink-0">
+<div class="p-6 flex flex-col gap-1">
+<h1 class="text-primary font-headline font-extrabold text-xl tracking-tight">EstateGrid</h1>
+<p class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Property Discovery &amp; Inventory</p>
+</div>
+<nav class="mt-4 flex-grow px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../0a31079d689640afb380dd1a9711d9d9/index.html">
+<span class="material-symbols-outlined" data-icon="apartment">apartment</span>
+<span class="font-body text-sm font-medium">Property Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../interactive-property-map/InteractivePropertyMap.html">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-body text-sm font-medium">Geo-Map Explorer</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 bg-primary text-on-primary rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="compare_arrows" style="font-variation-settings: &#39;FILL&#39; 1;">compare_arrows</span>
+<span class="font-body text-sm font-medium">Compare Properties</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../floor-plan-viewer/InteractiveFloorPlan.html">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+<span class="font-body text-sm font-medium">Floor Plans</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="domain">domain</span>
+<span class="font-body text-sm font-medium">Builders Directory</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant/20 flex items-center gap-3">
+<img alt="Homebuyer Profile" class="w-8 h-8 rounded-full bg-surface-container-highest" src="https://lh3.googleusercontent.com/aida/ALJJyrCsQl2qZTmXF7TJ8kbsP01-B34lF1KPOa9CBX--A54fH7l3pcjVOPFLtTP2GkIR-gR3vbF9YLBmMRHdJ0qYlTLBVmmu-xatreaQMztpB4BhQlNa7X4ZmyBYPW6-a3UVS6OMgnF-SMeR1agQrl6aCqMWlf3D3nSrBBpPMWSLnMZw4cSsEkunICd1xF21r6fiVgWdMCZy_06c2ssyrNXFa61ORxbajv8oyzhSBPT-uqQLIAo0og" data-stitch-original-src="c4d53507b3bb7e6e===../../assets/7ec75f59fe29b83b52765c9142a9c3655f07712d14a50d55ae01d68cc89dec4f.png">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Alex Morgan</span>
+<span class="text-[10px] text-on-surface-variant">Buyer Account</span>
+</div>
+</div>
+</aside>
+
+<!-- Main Content Area -->
+<main class="flex-grow flex flex-col min-w-0">
+<!-- TopNavBar (Shared App Shell) -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/20 flex items-center justify-between px-8 sticky top-0 z-20 shrink-0">
+<div class="flex items-center gap-8 flex-grow">
+<span class="font-headline font-bold text-lg text-primary">Compare Properties</span>
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-sm py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/70" placeholder="Search builders, areas, Google Maps, or BHKs..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="relative p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Notifications">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full border-2 border-surface-container-lowest"></span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Saved properties">
+<span class="material-symbols-outlined" data-icon="bookmark">bookmark</span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Help">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrD82nDzz2RT5RL3irsbKnwUM5xEPR8Rtmmhv7oqojLPTu-p1jQ0pX2mn0PO9mwMJtqSvu_QKhkYQ4xfazsNEBN4GPcdcR9lX6vSZxnoxCpgeyLvtmQ6bLUO_M0eMtfV13U0sPihv_hgwWMTaRHfTBzcSnO74vXO9c0ILd6saRBZUnVKjTrpTzRL6tB8l3_tnENnZH2O3MTDrZP3d4E6DFo-UKuv2IZymFiCTia5r7dLjx2K" data-stitch-original-src="25c64ab008317a8a===../../assets/3792c30a9114c78640bb7eebbf24cc8d94f7c872798a30f0455c23b3b802e63c.png">
+</div>
+</header>
+
+<!-- Comparison Workspace -->
+<div class="p-8 space-y-6 max-w-[1600px] mx-auto w-full">
+<!-- Action Bar -->
+<section class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h2 class="font-headline font-bold text-xl text-on-surface">Shortlisted Projects Comparison</h2>
+<p class="text-sm text-on-surface-variant">Compare price, possession timeline, available BHKs, and area metrics side by side.</p>
+</div>
+<div class="flex items-center gap-3">
+<label class="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest border border-outline-variant/30 rounded-sm text-xs font-semibold text-on-surface cursor-pointer select-none">
+<input id="highlightDiffToggle" type="checkbox" class="rounded-sm border-outline-variant text-primary focus:ring-primary">
+<span>Highlight Best Values</span>
+</label>
+<a href="../interactive-property-map/InteractivePropertyMap.html" class="bg-primary text-on-primary px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-primary-container transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+Add Project from Map
+</a>
+</div>
+</section>
+
+<!-- Side-by-Side Comparison Matrix -->
+<section class="bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/15 overflow-x-auto">
+<table class="w-full text-left border-collapse table-fixed min-w-[900px]">
+<thead>
+<tr class="border-b border-outline-variant/20 bg-surface-container-low/30 align-top">
+<th class="w-56 p-6 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Criteria</th>
+
+<!-- Project Column 1 -->
+<th class="p-6 border-l border-outline-variant/15">
+<div class="space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-secondary">Prestige Group</span>
+<h3 class="text-base font-headline font-extrabold text-on-surface mt-0.5">Prestige Park Grove</h3>
+</div>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">Ready</span>
+</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="location_on">location_on</span>
+<span>Whitefield · East Zone</span>
+</div>
+<div class="pt-1 flex gap-2">
+<a href="../floor-plan-viewer/InteractiveFloorPlan.html" class="flex-1 bg-primary text-on-primary px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-sm text-center hover:bg-primary-container transition-colors">View Floor Plan</a>
+</div>
+</div>
+</th>
+
+<!-- Project Column 2 -->
+<th class="p-6 border-l border-outline-variant/15">
+<div class="space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Sobha Limited</span>
+<h3 class="text-base font-headline font-extrabold text-on-surface mt-0.5">Sobha Neopolis</h3>
+</div>
+<span class="px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed-variant text-[10px] font-bold rounded-sm">Building</span>
+</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="location_on">location_on</span>
+<span>Panathur · Outer Ring Rd</span>
+</div>
+<div class="pt-1 flex gap-2">
+<a href="../floor-plan-viewer/InteractiveFloorPlan.html" class="flex-1 bg-primary text-on-primary px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-sm text-center hover:bg-primary-container transition-colors">View Floor Plan</a>
+</div>
+</div>
+</th>
+
+<!-- Project Column 3 -->
+<th class="p-6 border-l border-outline-variant/15">
+<div class="space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-secondary">Brigade Group</span>
+<h3 class="text-base font-headline font-extrabold text-on-surface mt-0.5">Brigade Valencia</h3>
+</div>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">Nearing</span>
+</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="location_on">location_on</span>
+<span>Electronic City · South</span>
+</div>
+<div class="pt-1 flex gap-2">
+<a href="../floor-plan-viewer/InteractiveFloorPlan.html" class="flex-1 bg-primary text-on-primary px-3 py-2 text-[10px] font-bold uppercase tracking-wider rounded-sm text-center hover:bg-primary-container transition-colors">View Floor Plan</a>
+</div>
+</div>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/15 text-sm">
+<!-- Price Range -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Starting Price</td>
+<td class="p-5 border-l border-outline-variant/15 font-extrabold text-on-surface tabular-nums">₹95 Lakhs <span class="text-xs font-normal text-on-surface-variant">– ₹2.15 Cr</span></td>
+<td class="p-5 border-l border-outline-variant/15 font-extrabold text-on-surface tabular-nums">₹1.35 Cr <span class="text-xs font-normal text-on-surface-variant">– ₹2.85 Cr</span></td>
+<td class="p-5 border-l border-outline-variant/15 font-extrabold text-on-surface tabular-nums best-cell">₹78 Lakhs <span class="text-xs font-normal text-on-surface-variant">– ₹1.62 Cr</span></td>
+</tr>
+
+<!-- Price per Sq.Ft -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Price / Sq.Ft</td>
+<td class="p-5 border-l border-outline-variant/15 font-semibold tabular-nums">₹11,200 / sq.ft</td>
+<td class="p-5 border-l border-outline-variant/15 font-semibold tabular-nums">₹12,400 / sq.ft</td>
+<td class="p-5 border-l border-outline-variant/15 font-semibold tabular-nums best-cell">₹8,950 / sq.ft</td>
+</tr>
+
+<!-- Project Status & Expected Completion -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Status &amp; Completion</td>
+<td class="p-5 border-l border-outline-variant/15 best-cell">
+<div class="font-semibold text-secondary">Ready to Move</div>
+<div class="text-xs text-on-surface-variant">Completed · Q4 2026</div>
+</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="font-semibold text-on-surface">Under Construction</div>
+<div class="text-xs text-on-surface-variant">Exp. Dec 2027</div>
+</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="font-semibold text-on-surface">Nearing Possession</div>
+<div class="text-xs text-on-surface-variant">Exp. Mar 2027</div>
+</td>
+</tr>
+
+<!-- Available SKUs -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Available SKUs</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">1BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">2BHK</span>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded-sm">3BHK</span>
+</div>
+</td>
+<td class="p-5 border-l border-outline-variant/15 best-cell">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">2BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">2.5BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">3BHK</span>
+<span class="px-2 py-0.5 bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-bold rounded-sm">4BHK</span>
+</div>
+</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">1BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">2BHK</span>
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-sm">2.5BHK</span>
+</div>
+</td>
+</tr>
+
+<!-- Carpet Area -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Unit Area Range</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums">640 – 1,850 sq.ft</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums">1,180 – 2,480 sq.ft</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums">620 – 1,520 sq.ft</td>
+</tr>
+
+<!-- Available Inventory -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Available Inventory</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums font-semibold">24 Units Left</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums font-semibold">42 Units Left</td>
+<td class="p-5 border-l border-outline-variant/15 tabular-nums font-semibold">18 Units Left</td>
+</tr>
+
+<!-- RERA & Builder Rating -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">RERA ID</td>
+<td class="p-5 border-l border-outline-variant/15 font-mono text-xs">#PR-9022</td>
+<td class="p-5 border-l border-outline-variant/15 font-mono text-xs">#SB-1148</td>
+<td class="p-5 border-l border-outline-variant/15 font-mono text-xs">#BG-8831</td>
+</tr>
+
+<!-- Google Maps Location -->
+<tr>
+<td class="p-5 font-bold text-xs uppercase tracking-wider text-on-surface-variant bg-surface-container-low/20">Location &amp; Transit</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="text-xs font-medium text-on-surface">1.2 km to Whitefield Metro</div>
+<a href="https://maps.google.com/?q=Whitefield+Bengaluru" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-secondary hover:underline mt-1">
+<span class="material-symbols-outlined text-xs" data-icon="open_in_new">open_in_new</span>
+Open in Google Maps
+</a>
+</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="text-xs font-medium text-on-surface">2.4 km to Bellandur Tech Park</div>
+<a href="https://maps.google.com/?q=Panathur+Bengaluru" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-secondary hover:underline mt-1">
+<span class="material-symbols-outlined text-xs" data-icon="open_in_new">open_in_new</span>
+Open in Google Maps
+</a>
+</td>
+<td class="p-5 border-l border-outline-variant/15">
+<div class="text-xs font-medium text-on-surface">0.9 km to Hosur Road Express</div>
+<a href="https://maps.google.com/?q=Electronic+City+Bengaluru" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-secondary hover:underline mt-1">
+<span class="material-symbols-outlined text-xs" data-icon="open_in_new">open_in_new</span>
+Open in Google Maps
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</div>
+</main>
+
+<script>
+document.getElementById("highlightDiffToggle").addEventListener("change", function (e) {
+    document.querySelectorAll(".best-cell").forEach(cell => {
+        if (e.target.checked) {
+            cell.classList.add("bg-secondary-container/25");
+        } else {
+            cell.classList.remove("bg-secondary-container/25");
+        }
+    });
+});
+</script>
+
+</body></html>

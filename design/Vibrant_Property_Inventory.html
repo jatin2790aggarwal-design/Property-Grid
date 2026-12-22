@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Property Inventory - EstateGrid</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#ffffff",
+              "surface-variant": "#e4e2e2",
+              "on-secondary-fixed-variant": "#005232",
+              "primary-container": "#002f6c",
+              "on-primary-fixed-variant": "#224583",
+              "background": "#fbf9f8",
+              "primary-fixed-dim": "#aec6ff",
+              "secondary-container": "#75f8b3",
+              "surface-dim": "#dbd9d9",
+              "tertiary-container": "#412e00",
+              "on-secondary-fixed": "#002111",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "secondary": "#006d43",
+              "surface-bright": "#fbf9f8",
+              "tertiary": "#271a00",
+              "tertiary-fixed-dim": "#fbbc00",
+              "surface-container": "#efeded",
+              "primary": "#001b44",
+              "on-tertiary-container": "#c39100",
+              "surface-container-high": "#eae8e7",
+              "on-tertiary-fixed": "#261a00",
+              "surface": "#fbf9f8",
+              "inverse-on-surface": "#f2f0f0",
+              "secondary-fixed": "#78fbb6",
+              "on-secondary": "#ffffff",
+              "surface-container-lowest": "#ffffff",
+              "error": "#ba1a1a",
+              "on-tertiary-fixed-variant": "#5c4300",
+              "on-secondary-container": "#007147",
+              "outline-variant": "#c4c6d2",
+              "inverse-primary": "#aec6ff",
+              "outline": "#747781",
+              "surface-container-highest": "#e4e2e2",
+              "surface-container-low": "#f5f3f3",
+              "on-error": "#ffffff",
+              "primary-fixed": "#d8e2ff",
+              "secondary-fixed-dim": "#59de9b",
+              "on-background": "#1b1c1c",
+              "on-surface-variant": "#434750",
+              "inverse-surface": "#303030",
+              "on-tertiary": "#ffffff",
+              "tertiary-fixed": "#ffdfa0",
+              "on-primary-container": "#7999dc",
+              "surface-tint": "#3c5d9c",
+              "on-surface": "#1b1c1c",
+              "on-primary-fixed": "#001a42"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c4c6d2; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-background flex h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="w-64 bg-primary text-on-primary flex flex-col shrink-0">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-1">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: &#39;FILL&#39; 1;">apartment</span>
+</div>
+<h1 class="text-xl font-extrabold tracking-tight">EstateGrid</h1>
+</div>
+<p class="text-xs text-primary-fixed font-medium">Builder Inventory Portal</p>
+</div>
+<nav class="flex-1 px-4 space-y-2 mt-4">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-container text-white" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">apartment</span>
+<span class="font-medium">Property Projects</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-primary-container hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-medium">Geo-Map Explorer</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-primary-container hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined">compare_arrows</span>
+<span class="font-medium">Compare Properties</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-primary-container hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined">architecture</span>
+<span class="font-medium">Floor Plans</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-primary-container hover:bg-white/5 transition-colors" href="#">
+<span class="material-symbols-outlined">domain</span>
+<span class="font-medium">Builders Directory</span>
+</a>
+</nav>
+<div class="p-6 border-t border-white/10 flex items-center gap-3">
+<img alt="Buyer Profile" class="w-10 h-10 rounded-full border-2 border-primary-container" data-alt="Profile picture of property buyer" src="https://lh3.googleusercontent.com/aida/ALJJyrCVJ1EKrdhMe3X8Qmj7c79OB1Sx7gjkNqpLzcGFtmzKSYtwpEGTljcMhfDdobtEQ92r9LuBcWTvJkx_3p6rXuWU07ug8rTkk5ZcWjJizxOoijviuu63XWGCyBtRL2rMXaXF1vDn3ZNm48GCPiHBmhWOmWNPwRPlTL09hMzpmNZtFH0QF60uOdb60pS_6469hFoYvou-mHe6asqJ1K7dmmF8b8UYmEDDplCOsPOUUDyKMhti" data-stitch-original-src="c0ff51328f0cf438===../../assets/7cde18c3a9ac8eed2e8ddb5a3b3b7b4a91d18981a37c8cccf9f1c8fd9d3bc7b3.png">
+<div>
+<p class="text-sm font-bold">Alex Morgan</p>
+<p class="text-[10px] text-on-primary-container uppercase tracking-wider">Verified Buyer</p>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col overflow-hidden">
+<!-- TopNavBar -->
+<header class="h-16 bg-surface-container-lowest flex items-center justify-between px-8 border-b border-outline-variant/10 shrink-0">
+<div class="flex items-center flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-sm focus:ring-2 focus:ring-primary/20" placeholder="Search builders, areas, Google Maps or BHKs..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-6">
+<h2 class="text-sm font-bold text-primary mr-4">Property Inventory</h2>
+<div class="flex items-center gap-4 border-l border-outline-variant/20 pl-6">
+<button class="relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button>
+<span class="material-symbols-outlined text-on-surface-variant">bookmark</span>
+</button>
+<button>
+<span class="material-symbols-outlined text-on-surface-variant">help</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden ml-2 bg-surface-container">
+<img alt="User Profile" data-alt="Small round user profile avatar" src="https://lh3.googleusercontent.com/aida/ALJJyrCrYN_ele90g9szTcKrtGl00SoZjIql3k2Ilhb7NSnp8-MFXPwLBy3i-Mad4cHrTLrv_Mp6HDuD8ytSRK7ELX4DVepTht5HiMjwSwops0TFtYUHw-cfjmq-bHpQI2oUIw2fzH7Qnqwcf0Mxid4y_3udxLYGlo_-wz4Xdobzv19OYRVkOqaPmat07EBQd0na4DSIRZA1SY9gS-oEMAD4KxNs-aV8Z2KpwuxfN4Py7HFJBE1H5A" data-stitch-original-src="e34da3462aac9d80===../../assets/576b2d91d63db50712c3c8c07ac347ae10d3aebe29066afbc1123faa80ad57ab.png">
+</div>
+</div>
+</div>
+</header>
+<!-- Scrollable Canvas -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-background">
+<!-- Hero Grid: Map & Stats -->
+<div class="grid grid-cols-12 gap-6 h-[500px]">
+<!-- Interactive Map Section -->
+<div class="col-span-8 bg-surface-container-lowest rounded-full overflow-hidden relative shadow-sm">
+<div class="absolute inset-0 z-0 bg-surface-dim">
+<img class="w-full h-full object-cover opacity-90 saturate-150" data-alt="Detailed colorful city map showing builder property locations" data-location="Metro Areas" src="https://lh3.googleusercontent.com/aida/ALJJyrCa3hXhe6U5inLcSf5REfEVMZF9JwqqaEN7RPFr_cJDE-YHCJkRgVyE20Mr-CdxaZFYNpXaZzTuy3HO9Pm_7qJdZ0iCcy90N1RMWentRhx36CROiII4KZ4RjlVgLGEpK3XHXdUlqc8d-wdlF3bj0Dc_Uss4rRmv7Zlxi8yeaEZnevjoYqOPheDt0z8rhISDn4__vZTgLCy8fBwW3q8o_y0St7IWJfDRghYYw4wFauB65Mnnog" data-stitch-original-src="8ec1f73c329ad570===../../assets/da1f18612259d6160285a7a9566a141107bb92a27aa5a138b4e675b4330f4137.png">
+</div>
+<!-- Map Overlays -->
+<div class="absolute top-4 left-4 z-10 flex gap-2">
+<div class="bg-surface/80 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 shadow-lg flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary rounded-full animate-pulse"></span>
+<span class="text-xs font-bold text-primary">LIVE: 142 Active Projects</span>
+</div>
+<div class="bg-surface/85 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 shadow-lg flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs text-primary">map</span>
+<span class="text-xs font-bold text-primary">Google Maps Sync</span>
+</div>
+</div>
+<!-- Custom Marker Elements (Representational) -->
+<div class="absolute top-[30%] left-[45%] z-10">
+<div class="w-6 h-6 bg-primary border-2 border-white rounded-full flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-[12px] text-white">apartment</span>
+</div>
+</div>
+<div class="absolute top-[60%] left-[25%] z-10">
+<div class="w-6 h-6 bg-secondary border-2 border-white rounded-full flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-[12px] text-white">home</span>
+</div>
+</div>
+<div class="absolute top-[45%] left-[70%] z-10">
+<div class="w-6 h-6 bg-tertiary border-2 border-white rounded-full flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-[12px] text-white">villa</span>
+</div>
+</div>
+<!-- Map Legend Overlay -->
+<div class="absolute bottom-4 left-4 z-10 bg-primary/95 backdrop-blur shadow-2xl p-4 rounded-xl border border-white/10 w-64">
+<h3 class="text-on-primary text-xs font-extrabold uppercase tracking-widest mb-3">Inventory Pulse</h3>
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-on-primary-container font-semibold uppercase">Ready to Move</span>
+<span class="text-xs font-bold text-secondary-fixed">28%</span>
+</div>
+<div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 28%"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-on-primary-container font-semibold uppercase">Under Construction</span>
+<span class="text-xs font-bold text-tertiary-fixed-dim">72%</span>
+</div>
+<div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary-fixed-dim h-full rounded-full" style="width: 72%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sparkline Stats Column -->
+<div class="col-span-4 flex flex-col gap-6">
+<!-- Stat Card 1 -->
+<div class="flex-1 bg-gradient-to-br from-primary to-primary-container p-6 rounded-xl flex flex-col justify-between text-white relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 w-32 h-32 bg-white/5 rounded-full blur-3xl group-hover:bg-white/10 transition-colors"></div>
+<div class="flex justify-between items-start">
+<div>
+<p class="text-xs font-bold uppercase tracking-widest opacity-60">Available Apartments &amp; Houses</p>
+<h4 class="text-4xl font-extrabold mt-1">1,482<span class="text-sm font-medium ml-1">units</span></h4>
+</div>
+<div class="p-2 bg-white/10 rounded-lg">
+<span class="material-symbols-outlined">apartment</span>
+</div>
+</div>
+<div class="h-16 flex items-end gap-1">
+<div class="flex-1 bg-secondary-container/40 rounded-t h-[60%]"></div>
+<div class="flex-1 bg-secondary-container/40 rounded-t h-[80%]"></div>
+<div class="flex-1 bg-secondary-container/60 rounded-t h-[40%]"></div>
+<div class="flex-1 bg-secondary-container/40 rounded-t h-[70%]"></div>
+<div class="flex-1 bg-secondary-container/80 rounded-t h-[90%]"></div>
+<div class="flex-1 bg-secondary-container/100 rounded-t h-[50%]"></div>
+</div>
+</div>
+<!-- Stat Card 2 -->
+<div class="flex-1 bg-surface-container-lowest border border-outline-variant/10 p-6 rounded-xl flex flex-col justify-between relative overflow-hidden">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Avg. Price / Sq.Ft</p>
+<h4 class="text-4xl font-extrabold mt-1 text-primary">₹10,850<span class="text-sm font-medium ml-1">/sq.ft</span></h4>
+</div>
+<div class="p-2 bg-secondary-container/20 rounded-lg">
+<span class="material-symbols-outlined text-secondary">payments</span>
+</div>
+</div>
+<div class="flex items-center gap-2 text-secondary font-bold">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+<span class="text-sm">18 Areas Covered</span>
+</div>
+<div class="h-12 w-full">
+<svg class="w-full h-full" viewBox="0 0 100 30">
+<path d="M0 25 Q 10 20, 20 22 T 40 10 T 60 18 T 80 5 T 100 15" fill="none" stroke="#006d43" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Property Inventory Table Section -->
+<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-6 border-b border-outline-variant/10 flex justify-between items-center">
+<div>
+<h3 class="text-lg font-extrabold text-primary">Builder Property Inventory</h3>
+<p class="text-sm text-on-surface-variant">Available apartments &amp; houses by builder, area, and SKU configuration</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">compare_arrows</span> Compare Selected
+                        </button>
+<button class="bg-surface-container-low text-on-surface-variant px-4 py-2 rounded-xl text-sm font-bold">
+                            Filter by Area
+                        </button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-low/50">
+<th class="px-6 py-4 text-left text-[10px] font-extrabold text-on-surface-variant uppercase tracking-widest">Builder Name</th>
+<th class="px-6 py-4 text-left text-[10px] font-extrabold text-on-surface-variant uppercase tracking-widest">Area</th>
+<th class="px-6 py-4 text-left text-[10px] font-extrabold text-on-surface-variant uppercase tracking-widest">Project Status &amp; Completion</th>
+<th class="px-6 py-4 text-left text-[10px] font-extrabold text-on-surface-variant uppercase tracking-widest">Available SKUs</th>
+<th class="px-6 py-4 text-right text-[10px] font-extrabold text-on-surface-variant uppercase tracking-widest">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10">
+<tr class="hover:bg-primary-fixed/20 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-extrabold">PG</div>
+<div>
+<div class="text-sm font-semibold text-primary">Prestige Group</div>
+<div class="text-[11px] text-on-surface-variant">Prestige Park Grove</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-sm font-medium">Whitefield <span class="text-on-surface-variant text-xs">· 24 units</span></td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-extrabold uppercase tracking-tight">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span> Ready to Move · Q4 2026
+                                    </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">1BHK</span>
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">2BHK</span>
+<span class="px-2.5 py-1 bg-secondary-container/60 text-on-secondary-container rounded-full text-[10px] font-bold">3BHK</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-container transition-colors">View Floor Plan</button>
+</td>
+</tr>
+<tr class="hover:bg-primary-fixed/20 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center text-xs font-extrabold">SL</div>
+<div>
+<div class="text-sm font-semibold text-primary">Sobha Limited</div>
+<div class="text-[11px] text-on-surface-variant">Sobha Neopolis</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-sm font-medium">Panathur <span class="text-on-surface-variant text-xs">· 42 units</span></td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-tertiary-fixed/40 text-on-tertiary-fixed-variant rounded-full text-[10px] font-extrabold uppercase tracking-tight">
+<span class="w-1.5 h-1.5 bg-tertiary-fixed-dim rounded-full"></span> Under Construction · Dec 2027
+                                    </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">2BHK</span>
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">2.5BHK</span>
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">3BHK</span>
+<span class="px-2.5 py-1 bg-tertiary-fixed/40 text-on-tertiary-fixed-variant rounded-full text-[10px] font-bold">4BHK</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-container transition-colors">View Floor Plan</button>
+</td>
+</tr>
+<tr class="hover:bg-primary-fixed/20 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary text-white flex items-center justify-center text-xs font-extrabold">BG</div>
+<div>
+<div class="text-sm font-semibold text-primary">Brigade Group</div>
+<div class="text-[11px] text-on-surface-variant">Brigade Valencia</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-sm font-medium">Electronic City <span class="text-on-surface-variant text-xs">· 18 units</span></td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-extrabold uppercase tracking-tight">
+<span class="w-1.5 h-1.5 bg-secondary rounded-full"></span> Nearing Possession · Mar 2027
+                                    </span>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">1BHK</span>
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">2BHK</span>
+<span class="px-2.5 py-1 bg-surface-container text-primary rounded-full text-[10px] font-bold">2.5BHK</span>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<button class="bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-container transition-colors">View Floor Plan</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</body></html>

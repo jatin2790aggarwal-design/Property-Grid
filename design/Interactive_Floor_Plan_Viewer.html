@@ -1,0 +1,591 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>EstateGrid | Interactive Floor Plan</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#2f1500",
+                        "on-surface-variant": "#444748",
+                        "on-primary-fixed-variant": "#474646",
+                        "secondary-fixed": "#8df9a8",
+                        "surface-variant": "#d3e4fe",
+                        "on-surface": "#0b1c30",
+                        "error-container": "#ffdad6",
+                        "secondary": "#006d35",
+                        "outline-variant": "#c4c7c7",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#00210c",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#e5e2e1",
+                        "primary-fixed-dim": "#c8c6c5",
+                        "on-primary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "on-tertiary-container": "#c76c00",
+                        "background": "#f8f9ff",
+                        "primary-container": "#1c1b1b",
+                        "surface-container": "#e5eeff",
+                        "on-secondary-container": "#007439",
+                        "inverse-primary": "#c8c6c5",
+                        "tertiary-fixed-dim": "#ffb77d",
+                        "outline": "#747878",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-tint": "#5f5e5e",
+                        "on-tertiary-fixed-variant": "#6e3900",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#dce9ff",
+                        "inverse-surface": "#213145",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-primary-container": "#858383",
+                        "secondary-container": "#8df9a8",
+                        "surface-bright": "#f8f9ff",
+                        "on-tertiary-fixed": "#2f1500",
+                        "tertiary": "#000000",
+                        "secondary-fixed-dim": "#71dc8e",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-fixed": "#1c1b1b",
+                        "primary": "#000000",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary-fixed-variant": "#005226",
+                        "tertiary-fixed": "#ffdcc3",
+                        "surface-container-low": "#eff4ff",
+                        "on-background": "#0b1c30"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+        [hidden] { display: none !important; }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex">
+<!-- SideNavBar (Shared App Shell) -->
+<aside class="w-64 min-h-screen bg-surface-container-low flex flex-col border-r border-outline-variant/20 shrink-0">
+<div class="p-6 flex flex-col gap-1">
+<h1 class="text-primary font-headline font-extrabold text-xl tracking-tight">EstateGrid</h1>
+<p class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Property Discovery &amp; Inventory</p>
+</div>
+<nav class="mt-4 flex-grow px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../0a31079d689640afb380dd1a9711d9d9/index.html">
+<span class="material-symbols-outlined" data-icon="apartment">apartment</span>
+<span class="font-body text-sm font-medium">Property Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../interactive-property-map/InteractivePropertyMap.html">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-body text-sm font-medium">Geo-Map Explorer</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="../property-comparison/SideBySideComparison.html">
+<span class="material-symbols-outlined" data-icon="compare_arrows">compare_arrows</span>
+<span class="font-body text-sm font-medium">Compare Properties</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 bg-primary text-on-primary rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="architecture" style="font-variation-settings: &#39;FILL&#39; 1;">architecture</span>
+<span class="font-body text-sm font-medium">Floor Plans</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-sm transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="domain">domain</span>
+<span class="font-body text-sm font-medium">Builders Directory</span>
+</a>
+</nav>
+<div class="p-4 border-t border-outline-variant/20 flex items-center gap-3">
+<img alt="Homebuyer Profile" class="w-8 h-8 rounded-full bg-surface-container-highest" src="https://lh3.googleusercontent.com/aida/ALJJyrCsQl2qZTmXF7TJ8kbsP01-B34lF1KPOa9CBX--A54fH7l3pcjVOPFLtTP2GkIR-gR3vbF9YLBmMRHdJ0qYlTLBVmmu-xatreaQMztpB4BhQlNa7X4ZmyBYPW6-a3UVS6OMgnF-SMeR1agQrl6aCqMWlf3D3nSrBBpPMWSLnMZw4cSsEkunICd1xF21r6fiVgWdMCZy_06c2ssyrNXFa61ORxbajv8oyzhSBPT-uqQLIAo0og" data-stitch-original-src="c4d53507b3bb7e6e===../../assets/7ec75f59fe29b83b52765c9142a9c3655f07712d14a50d55ae01d68cc89dec4f.png">
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface">Alex Morgan</span>
+<span class="text-[10px] text-on-surface-variant">Buyer Account</span>
+</div>
+</div>
+</aside>
+
+<!-- Main Content Area -->
+<main class="flex-grow flex flex-col min-w-0">
+<!-- TopNavBar (Shared App Shell) -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/20 flex items-center justify-between px-8 sticky top-0 z-20 shrink-0">
+<div class="flex items-center gap-8 flex-grow">
+<span class="font-headline font-bold text-lg text-primary">Floor Plans</span>
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-sm py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary placeholder:text-on-surface-variant/70" placeholder="Search builders, areas, Google Maps, or BHKs..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="relative p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Notifications">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full border-2 border-surface-container-lowest"></span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Saved properties">
+<span class="material-symbols-outlined" data-icon="bookmark">bookmark</span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" aria-label="Help">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<img alt="User Profile" class="w-8 h-8 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida/ALJJyrD82nDzz2RT5RL3irsbKnwUM5xEPR8Rtmmhv7oqojLPTu-p1jQ0pX2mn0PO9mwMJtqSvu_QKhkYQ4xfazsNEBN4GPcdcR9lX6vSZxnoxCpgeyLvtmQ6bLUO_M0eMtfV13U0sPihv_hgwWMTaRHfTBzcSnO74vXO9c0ILd6saRBZUnVKjTrpTzRL6tB8l3_tnENnZH2O3MTDrZP3d4E6DFo-UKuv2IZymFiCTia5r7dLjx2K" data-stitch-original-src="25c64ab008317a8a===../../assets/3792c30a9114c78640bb7eebbf24cc8d94f7c872798a30f0455c23b3b802e63c.png">
+</div>
+</header>
+
+<!-- Floor Plan Workspace -->
+<div class="p-8 space-y-6 max-w-[1600px] mx-auto w-full">
+<!-- Project Header & SKU Tabs -->
+<section class="bg-surface-container-lowest p-5 rounded-sm shadow-sm border border-outline-variant/15 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-sm bg-surface-container-high flex items-center justify-center text-primary font-headline font-extrabold text-sm">PG</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold uppercase tracking-widest text-secondary">Prestige Group</span>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">Ready to Move · Q4 2026</span>
+</div>
+<h2 class="font-headline font-extrabold text-xl text-on-surface">Prestige Park Grove · Whitefield</h2>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button data-sku="1BHK" class="sku-tab px-4 py-2 text-xs font-semibold rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors" type="button">1BHK · 640 sq.ft</button>
+<button data-sku="2BHK" class="sku-tab px-4 py-2 text-xs font-semibold rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors" type="button">2BHK · 1,120 sq.ft</button>
+<button data-sku="2.5BHK" class="sku-tab px-4 py-2 text-xs font-semibold rounded-sm bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors" type="button">2.5BHK · 1,380 sq.ft</button>
+<button data-sku="3BHK" class="sku-tab px-4 py-2 text-xs font-bold rounded-sm bg-primary text-on-primary transition-colors" type="button">3BHK · 1,740 sq.ft</button>
+</div>
+</section>
+
+<!-- Main Split: 2D Architectural Blueprint + Specifications -->
+<div class="grid grid-cols-12 gap-6 items-stretch">
+<!-- Left 8 Cols: Architectural Floor Plan Canvas -->
+<div class="col-span-8 bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/15 relative p-6 flex flex-col justify-between min-h-[580px]">
+<div class="flex items-center justify-between">
+<div>
+<span id="planSubtitle" class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">3BHK Corner Residence · East Facing</span>
+<h3 id="planHeading" class="font-headline font-bold text-lg text-on-surface">Type C1 · 1,740 sq.ft Super Built-Up</h3>
+</div>
+<div class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant bg-surface-container-low px-3 py-1.5 rounded-sm">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="explore">explore</span>
+<span>North-East Vastu Compliant</span>
+</div>
+</div>
+
+<!-- Crisp Architectural SVG Floor Plan -->
+<div class="flex-grow flex items-center justify-center py-6 overflow-hidden">
+<svg id="floorPlanSvg" class="w-full max-w-[660px] h-auto transition-transform duration-200" viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg">
+<!-- Outer Structural Walls -->
+<rect x="30" y="30" width="620" height="380" fill="#f8f9ff" stroke="#0b1c30" stroke-width="4"></rect>
+<!-- Living & Dining -->
+<rect x="30" y="30" width="320" height="220" fill="#eff4ff" stroke="#0b1c30" stroke-width="2"></rect>
+<text x="190" y="130" text-anchor="middle" font-family="Manrope, sans-serif" font-size="14" font-weight="700" fill="#0b1c30">LIVING &amp; DINING</text>
+<text id="dimLiving" x="190" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#444748">18&#39;6&#34; × 12&#39;4&#34;</text>
+
+<!-- Balcony -->
+<rect x="30" y="250" width="170" height="160" fill="#8df9a8" fill-opacity="0.25" stroke="#006d35" stroke-width="2" stroke-dasharray="6 4"></rect>
+<text x="115" y="325" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12" font-weight="700" fill="#006d35">DECK BALCONY</text>
+<text id="dimBalcony" x="115" y="345" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#005226">10&#39;0&#34; × 7&#39;6&#34;</text>
+
+<!-- Kitchen & Utility -->
+<rect x="200" y="250" width="150" height="160" fill="#ffffff" stroke="#0b1c30" stroke-width="2"></rect>
+<text x="275" y="325" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#0b1c30">KITCHEN</text>
+<text id="dimKitchen" x="275" y="345" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#444748">11&#39;0&#34; × 8&#39;6&#34;</text>
+
+<!-- Master Bedroom -->
+<rect x="350" y="30" width="300" height="185" fill="#ffffff" stroke="#0b1c30" stroke-width="2"></rect>
+<text x="500" y="115" text-anchor="middle" font-family="Manrope, sans-serif" font-size="14" font-weight="700" fill="#0b1c30">MASTER BEDROOM</text>
+<text id="dimMaster" x="500" y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#444748">14&#39;6&#34; × 12&#39;0&#34;</text>
+
+<!-- Bedroom 2 -->
+<rect x="350" y="215" width="165" height="195" fill="#ffffff" stroke="#0b1c30" stroke-width="2"></rect>
+<text id="labelBed2" x="432" y="305" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#0b1c30">BEDROOM 2</text>
+<text id="dimBed2" x="432" y="325" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#444748">12&#39;0&#34; × 11&#39;0&#34;</text>
+
+<!-- Bedroom 3 / Study -->
+<rect id="roomBed3" x="515" y="215" width="135" height="195" fill="#dce9ff" fill-opacity="0.5" stroke="#0b1c30" stroke-width="2"></rect>
+<text id="labelBed3" x="582" y="305" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12" font-weight="700" fill="#0b1c30">BEDROOM 3</text>
+<text id="dimBed3" x="582" y="325" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#444748">11&#39;0&#34; × 10&#39;6&#34;</text>
+</svg>
+</div>
+
+<!-- Bottom Blueprint Controls -->
+<div class="flex items-center justify-between border-t border-outline-variant/15 pt-4">
+<div class="text-xs text-on-surface-variant">Scale: 1:100 · All dimensions in feet &amp; inches</div>
+<div class="flex items-center gap-2">
+<button id="planZoomOut" class="px-3 py-1.5 bg-surface-container-low border border-outline-variant/30 rounded-sm text-xs font-bold hover:bg-surface-container-high" type="button">Zoom -</button>
+<button id="planZoomIn" class="px-3 py-1.5 bg-surface-container-low border border-outline-variant/30 rounded-sm text-xs font-bold hover:bg-surface-container-high" type="button">Zoom +</button>
+</div>
+</div>
+</div>
+
+<!-- Right 4 Cols: Unit Specifications & Room Breakdown -->
+<div class="col-span-4 flex flex-col gap-6">
+<!-- Pricing & Availability Card -->
+<div class="bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/15 p-6 space-y-4">
+<div class="flex items-baseline justify-between">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">All-Inclusive Price</span>
+<div id="unitPrice" class="text-3xl font-headline font-extrabold text-on-surface tabular-nums mt-0.5">₹1.95 Cr</div>
+</div>
+<span id="unitAvailability" class="px-2.5 py-1 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded-sm">8 Units Left</span>
+</div>
+<div class="grid grid-cols-2 gap-4 py-3 border-y border-outline-variant/15 text-xs">
+<div>
+<span class="text-on-surface-variant block text-[10px] uppercase font-bold">Carpet Area</span>
+<span id="carpetArea" class="font-bold text-on-surface tabular-nums">1,310 sq.ft</span>
+</div>
+<div>
+<span class="text-on-surface-variant block text-[10px] uppercase font-bold">Towers</span>
+<span id="towerInfo" class="font-bold text-on-surface">Towers A &amp; C</span>
+</div>
+</div>
+<div class="space-y-2 pt-1">
+<button class="w-full bg-primary text-on-primary py-3 text-xs font-bold uppercase tracking-widest rounded-sm hover:bg-primary-container transition-colors" type="button">Schedule Site Visit</button>
+<a href="../property-comparison/SideBySideComparison.html" class="w-full bg-surface-container-low text-on-surface border border-outline-variant/30 py-2.5 text-xs font-bold uppercase tracking-wider rounded-sm hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="compare_arrows">compare_arrows</span>
+Compare Configuration
+</a>
+</div>
+</div>
+
+<!-- Room Dimensions Breakdown -->
+<div class="bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/15 p-6 flex-grow space-y-3">
+<h3 class="font-headline font-bold text-sm text-on-surface uppercase tracking-wider">Room Dimensions</h3>
+<div id="roomList" class="divide-y divide-outline-variant/15 text-xs">
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Living &amp; Dining</span><span class="font-bold tabular-nums">18&#39;6&#34; × 12&#39;4&#34;</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Master Bedroom</span><span class="font-bold tabular-nums">14&#39;6&#34; × 12&#39;0&#34;</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Bedroom 2</span><span class="font-bold tabular-nums">12&#39;0&#34; × 11&#39;0&#34;</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Bedroom 3</span><span class="font-bold tabular-nums">11&#39;0&#34; × 10&#39;6&#34;</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Kitchen &amp; Utility</span><span class="font-bold tabular-nums">11&#39;0&#34; × 8&#39;6&#34;</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-on-surface-variant">Deck Balcony</span><span class="font-bold tabular-nums">10&#39;0&#34; × 7&#39;6&#34;</span></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- INR EMI & Stamp-Duty Calculator -->
+<section class="bg-surface-container-lowest rounded-sm shadow-sm border border-outline-variant/15 p-6 space-y-6">
+<div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/15 pb-4">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-secondary">Financial Estimator · INR</span>
+<h3 class="font-headline font-extrabold text-lg text-on-surface">INR Home Loan EMI &amp; Stamp-Duty Calculator</h3>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-sm border border-outline-variant/20">
+<span class="text-xs text-on-surface-variant">Synced Unit:</span>
+<span id="calcSyncedUnit" class="text-xs font-bold text-primary tabular-nums">3BHK · ₹1.95 Cr</span>
+</div>
+</div>
+
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left 7 Cols: Sliders & State Stamp Duty -->
+<div class="col-span-7 space-y-5">
+<!-- Down Payment -->
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs">
+<label class="font-bold text-on-surface" for="calcDownPct">Down Payment</label>
+<span class="font-bold text-primary tabular-nums"><span id="calcDownPctVal">20%</span> (<span id="calcDownInr">₹39.00 Lakhs</span>)</span>
+</div>
+<input id="calcDownPct" type="range" min="10" max="50" step="5" value="20" class="w-full accent-primary cursor-pointer">
+<div class="flex justify-between text-[10px] text-on-surface-variant font-medium">
+<span>10% Min</span><span>20% Standard</span><span>35%</span><span>50% Max</span>
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-5">
+<!-- Interest Rate -->
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs">
+<label class="font-bold text-on-surface" for="calcRate">Interest Rate (p.a.)</label>
+<span id="calcRateVal" class="font-bold text-primary tabular-nums">8.50%</span>
+</div>
+<input id="calcRate" type="range" min="7.0" max="11.5" step="0.05" value="8.50" class="w-full accent-primary cursor-pointer">
+<div class="flex justify-between text-[10px] text-on-surface-variant font-medium">
+<span>7.0%</span><span>9.25%</span><span>11.5%</span>
+</div>
+</div>
+
+<!-- Loan Tenure -->
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs">
+<label class="font-bold text-on-surface" for="calcTenure">Loan Tenure</label>
+<span id="calcTenureVal" class="font-bold text-primary tabular-nums">20 Years</span>
+</div>
+<input id="calcTenure" type="range" min="5" max="30" step="1" value="20" class="w-full accent-primary cursor-pointer">
+<div class="flex justify-between text-[10px] text-on-surface-variant font-medium">
+<span>5 Yrs</span><span>15 Yrs</span><span>30 Yrs</span>
+</div>
+</div>
+</div>
+
+<!-- State / Metro Stamp Duty Selector -->
+<div class="grid grid-cols-12 gap-4 pt-2 items-end">
+<div class="col-span-7 space-y-1.5">
+<label class="block text-xs font-bold text-on-surface" for="calcState">State / Metro Stamp Duty &amp; Registration</label>
+<select id="calcState" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-sm py-2 px-3 text-xs font-medium text-on-surface focus:ring-1 focus:ring-primary">
+<option value="5.6|1.0|pct" selected>Karnataka (Bengaluru) · 5.6% Stamp + 1.0% Reg</option>
+<option value="6.0|30000|flat">Maharashtra (Mumbai / Pune) · 6.0% Stamp + ₹30,000 Reg</option>
+<option value="4.0|0.5|pct">Telangana (Hyderabad) · 4.0% Stamp + 0.5% Reg</option>
+<option value="6.0|1.0|pct">Delhi NCR (Gurugram) · 6.0% Stamp + 1.0% Reg</option>
+<option value="7.0|4.0|pct">Tamil Nadu (Chennai) · 7.0% Stamp + 4.0% Reg</option>
+</select>
+</div>
+<div class="col-span-5">
+<label class="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 rounded-sm px-3 py-2 cursor-pointer text-xs font-medium text-on-surface hover:bg-surface-container-high transition-colors">
+<input id="calcWomanRebate" type="checkbox" class="rounded-sm text-primary focus:ring-primary">
+<span>Woman Buyer (-1% Stamp)</span>
+</label>
+</div>
+</div>
+</div>
+
+<!-- Right 5 Cols: Live INR Breakdown -->
+<div class="col-span-5 bg-surface-container-low rounded-sm border border-outline-variant/20 p-5 space-y-4">
+<div class="flex items-baseline justify-between">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Estimated Monthly EMI</span>
+<div id="calcMonthlyEmi" class="text-3xl font-headline font-extrabold text-primary tabular-nums mt-0.5">₹1,35,342</div>
+</div>
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-sm">INR / mo</span>
+</div>
+
+<!-- Principal vs Interest Ratio Bar -->
+<div class="space-y-1.5">
+<div class="h-2.5 w-full rounded-sm overflow-hidden flex bg-surface-container-highest">
+<div id="calcPrincipalBar" class="bg-primary h-full transition-all duration-200" style="width: 48%"></div>
+<div id="calcInterestBar" class="bg-secondary h-full transition-all duration-200" style="width: 52%"></div>
+</div>
+<div class="flex justify-between text-[10px] font-semibold text-on-surface-variant">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span>Principal (<span id="calcPrincipalShare">48%</span>)</span>
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>Interest (<span id="calcInterestShare">52%</span>)</span>
+</div>
+</div>
+
+<div class="divide-y divide-outline-variant/15 text-xs">
+<div class="py-2 flex justify-between"><span class="text-on-surface-variant">Loan Amount (Principal)</span><span id="calcLoanAmt" class="font-bold text-on-surface tabular-nums">₹1.56 Cr</span></div>
+<div class="py-2 flex justify-between"><span class="text-on-surface-variant">Total Interest Payable</span><span id="calcTotalInterest" class="font-bold text-on-surface tabular-nums">₹1.69 Cr</span></div>
+<div class="py-2 flex justify-between"><span class="text-on-surface-variant">Stamp Duty (<span id="calcStampPctLabel">5.6%</span>)</span><span id="calcStampDuty" class="font-bold text-on-surface tabular-nums">₹10.92 Lakhs</span></div>
+<div class="py-2 flex justify-between"><span class="text-on-surface-variant">Registration Charges</span><span id="calcRegFee" class="font-bold text-on-surface tabular-nums">₹1.95 Lakhs</span></div>
+<div class="py-2 flex justify-between"><span class="font-bold text-on-surface">Total Upfront Cash Needed</span><span id="calcUpfrontCash" class="font-extrabold text-secondary tabular-nums">₹51.87 Lakhs</span></div>
+<div class="pt-2.5 flex justify-between"><span class="font-bold text-on-surface">Total Cost of Ownership</span><span id="calcTotalCost" class="font-extrabold text-primary tabular-nums">₹3.77 Cr</span></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+
+<script>
+(function () {
+    const configs = {
+        "1BHK": {
+            subtitle: "1BHK Smart Residence · East Facing",
+            heading: "Type A1 · 640 sq.ft Super Built-Up",
+            price: "₹72.0 Lakhs",
+            priceInr: 7200000,
+            units: "6 Units Left",
+            carpet: "485 sq.ft",
+            towers: "Tower B",
+            living: "14'0\" × 10'6\"",
+            master: "12'0\" × 10'6\"",
+            bed2: "—",
+            bed2Label: "WORK NOOK",
+            bed3: "—",
+            bed3Label: "UTILITY",
+            kitchen: "8'6\" × 7'0\"",
+            balcony: "8'0\" × 4'6\""
+        },
+        "2BHK": {
+            subtitle: "2BHK Classic Residence · North Facing",
+            heading: "Type B1 · 1,120 sq.ft Super Built-Up",
+            price: "₹1.25 Cr",
+            priceInr: 12500000,
+            units: "7 Units Left",
+            carpet: "840 sq.ft",
+            towers: "Towers A & B",
+            living: "16'0\" × 11'6\"",
+            master: "13'0\" × 11'0\"",
+            bed2: "11'0\" × 10'6\"",
+            bed2Label: "BEDROOM 2",
+            bed3: "—",
+            bed3Label: "DRESSING",
+            kitchen: "10'0\" × 7'6\"",
+            balcony: "9'0\" × 5'6\""
+        },
+        "2.5BHK": {
+            subtitle: "2.5BHK Plus Study · East Facing",
+            heading: "Type B2 · 1,380 sq.ft Super Built-Up",
+            price: "₹1.55 Cr",
+            priceInr: 15500000,
+            units: "3 Units Left",
+            carpet: "1,040 sq.ft",
+            towers: "Tower C",
+            living: "17'0\" × 12'0\"",
+            master: "13'6\" × 11'6\"",
+            bed2: "11'6\" × 10'6\"",
+            bed2Label: "BEDROOM 2",
+            bed3: "9'6\" × 8'6\"",
+            bed3Label: "STUDY / 0.5",
+            kitchen: "10'6\" × 8'0\"",
+            balcony: "9'6\" × 6'6\""
+        },
+        "3BHK": {
+            subtitle: "3BHK Corner Residence · East Facing",
+            heading: "Type C1 · 1,740 sq.ft Super Built-Up",
+            price: "₹1.95 Cr",
+            priceInr: 19500000,
+            units: "8 Units Left",
+            carpet: "1,310 sq.ft",
+            towers: "Towers A & C",
+            living: "18'6\" × 12'4\"",
+            master: "14'6\" × 12'0\"",
+            bed2: "12'0\" × 11'0\"",
+            bed2Label: "BEDROOM 2",
+            bed3: "11'0\" × 10'6\"",
+            bed3Label: "BEDROOM 3",
+            kitchen: "11'0\" × 8'6\"",
+            balcony: "10'0\" × 7'6\""
+        }
+    };
+
+    let currentSku = "3BHK";
+    let scale = 1;
+    const svg = document.getElementById("floorPlanSvg");
+
+    function formatInrShort(amount) {
+        if (amount >= 10000000) {
+            return "₹" + (amount / 10000000).toFixed(2) + " Cr";
+        }
+        if (amount >= 100000) {
+            return "₹" + (amount / 100000).toFixed(2) + " Lakhs";
+        }
+        return "₹" + Math.round(amount).toLocaleString("en-IN");
+    }
+
+    function updateCalculator() {
+        const cfg = configs[currentSku];
+        if (!cfg) return;
+        const price = cfg.priceInr;
+
+        const downPct = Number(document.getElementById("calcDownPct").value);
+        const annualRate = Number(document.getElementById("calcRate").value);
+        const tenureYears = Number(document.getElementById("calcTenure").value);
+        const [stampBaseStr, regValStr, regMode] = document.getElementById("calcState").value.split("|");
+        const womanRebate = document.getElementById("calcWomanRebate").checked;
+
+        const downAmount = price * (downPct / 100);
+        const principal = price - downAmount;
+        const monthlyRate = annualRate / 12 / 100;
+        const months = tenureYears * 12;
+
+        const factor = Math.pow(1 + monthlyRate, months);
+        const emi = monthlyRate > 0 ? (principal * monthlyRate * factor) / (factor - 1) : principal / months;
+        const totalPayable = emi * months;
+        const totalInterest = totalPayable - principal;
+
+        const stampPct = Math.max(1, Number(stampBaseStr) - (womanRebate ? 1 : 0));
+        const stampDuty = price * (stampPct / 100);
+        const regFee = regMode === "flat" ? Number(regValStr) : price * (Number(regValStr) / 100);
+
+        const upfrontCash = downAmount + stampDuty + regFee;
+        const totalOwnershipCost = price + stampDuty + regFee + totalInterest;
+
+        const principalShare = Math.round((principal / totalPayable) * 100);
+        const interestShare = 100 - principalShare;
+
+        document.getElementById("calcSyncedUnit").textContent = `${currentSku} · ${cfg.price}`;
+        document.getElementById("calcDownPctVal").textContent = `${downPct}%`;
+        document.getElementById("calcDownInr").textContent = formatInrShort(downAmount);
+        document.getElementById("calcRateVal").textContent = `${annualRate.toFixed(2)}%`;
+        document.getElementById("calcTenureVal").textContent = `${tenureYears} Years`;
+
+        document.getElementById("calcMonthlyEmi").textContent = "₹" + Math.round(emi).toLocaleString("en-IN");
+        document.getElementById("calcPrincipalBar").style.width = `${principalShare}%`;
+        document.getElementById("calcInterestBar").style.width = `${interestShare}%`;
+        document.getElementById("calcPrincipalShare").textContent = `${principalShare}%`;
+        document.getElementById("calcInterestShare").textContent = `${interestShare}%`;
+
+        document.getElementById("calcLoanAmt").textContent = formatInrShort(principal);
+        document.getElementById("calcTotalInterest").textContent = formatInrShort(totalInterest);
+        document.getElementById("calcStampPctLabel").textContent = `${stampPct.toFixed(1)}%`;
+        document.getElementById("calcStampDuty").textContent = formatInrShort(stampDuty);
+        document.getElementById("calcRegFee").textContent = formatInrShort(regFee);
+        document.getElementById("calcUpfrontCash").textContent = formatInrShort(upfrontCash);
+        document.getElementById("calcTotalCost").textContent = formatInrShort(totalOwnershipCost);
+    }
+
+    document.querySelectorAll(".sku-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const sku = btn.dataset.sku;
+            const c = configs[sku];
+            if (!c) return;
+            currentSku = sku;
+
+            document.querySelectorAll(".sku-tab").forEach(t => {
+                t.classList.remove("bg-primary", "text-on-primary", "font-bold");
+                t.classList.add("bg-surface-container-low", "text-on-surface", "font-semibold");
+            });
+            btn.classList.add("bg-primary", "text-on-primary", "font-bold");
+            btn.classList.remove("bg-surface-container-low", "text-on-surface", "font-semibold");
+
+            document.getElementById("planSubtitle").textContent = c.subtitle;
+            document.getElementById("planHeading").textContent = c.heading;
+            document.getElementById("unitPrice").textContent = c.price;
+            document.getElementById("unitAvailability").textContent = c.units;
+            document.getElementById("carpetArea").textContent = c.carpet;
+            document.getElementById("towerInfo").textContent = c.towers;
+
+            document.getElementById("dimLiving").textContent = c.living;
+            document.getElementById("dimMaster").textContent = c.master;
+            document.getElementById("labelBed2").textContent = c.bed2Label;
+            document.getElementById("dimBed2").textContent = c.bed2;
+            document.getElementById("labelBed3").textContent = c.bed3Label;
+            document.getElementById("dimBed3").textContent = c.bed3;
+            document.getElementById("dimKitchen").textContent = c.kitchen;
+            document.getElementById("dimBalcony").textContent = c.balcony;
+
+            updateCalculator();
+        });
+    });
+
+    ["calcDownPct", "calcRate", "calcTenure", "calcState", "calcWomanRebate"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", updateCalculator);
+            el.addEventListener("change", updateCalculator);
+        }
+    });
+
+    document.getElementById("planZoomIn").addEventListener("click", () => {
+        scale = Math.min(1.25, scale + 0.1);
+        svg.style.transform = `scale(${scale})`;
+    });
+    document.getElementById("planZoomOut").addEventListener("click", () => {
+        scale = Math.max(0.85, scale - 0.1);
+        svg.style.transform = `scale(${scale})`;
+    });
+
+    updateCalculator();
+})();
+</script>
+
+</body></html>

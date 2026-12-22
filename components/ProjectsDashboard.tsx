@@ -16,17 +16,18 @@ import {
   ArrowLeftRight,
   Check,
   ExternalLink,
+  Globe,
 } from 'lucide-react';
 import {
-  PROPERTIES,
   AREAS,
   getBuilderBadgeClass,
   getStatusDotClass,
   type PropertyProject,
 } from '@/lib/properties';
 import { useEstate } from './EstateContext';
+import { formatFeedTimestamp } from '@/lib/feed-sources';
 
-type StatusTab = 'All' | 'Ready to Move' | 'Under Construction';
+type StatusTab = 'All' | 'South Bengaluru' | 'Ready to Move' | 'Under Construction';
 
 const PAGE_SIZE = 4;
 
@@ -34,7 +35,17 @@ const BAR_DATA_UNITS = [38, 46, 54, 72, 62, 82, 96];
 const BAR_DATA_READY = [54, 62, 44, 72, 64, 82, 94];
 
 export function ProjectsDashboard() {
-  const { globalSearch, compareIds, toggleCompare, savedIds, toggleSaved } = useEstate();
+  const {
+    allProjects,
+    liveProjects,
+    globalSearch,
+    compareIds,
+    toggleCompare,
+    savedIds,
+    toggleSaved,
+    setDiscoveryOpen,
+    lastFeedRun,
+  } = useEstate();
 
   const [statusTab, setStatusTab] = useState<StatusTab>('All');
   const [selectedArea, setSelectedArea] = useState<string>('All');
@@ -43,12 +54,47 @@ export function ProjectsDashboard() {
   const [zoom, setZoom] = useState(1);
   const [activePinId, setActivePinId] = useState<string>('prestige-park-grove');
 
+  const availableAreas = useMemo(() => {
+    const dynamic = Array.from(new Set(allProjects.map((p) => p.area)));
+    const merged = Array.from(new Set([...AREAS.slice(1), ...dynamic]));
+    return ['All', ...merged];
+  }, [allProjects]);
+
+  const metrics = useMemo(() => {
+    const totalUnits = allProjects.reduce((sum, p) => sum + p.unitsLeft, 0);
+    const readyUnits = allProjects
+      .filter((p) => p.status === 'Ready to Move' || p.status === 'Nearing Possession')
+      .reduce((sum, p) => sum + p.unitsLeft, 0);
+    const avgPsf = Math.round(
+      allProjects.reduce((sum, p) => sum + p.pricePerSqft, 0) / Math.max(1, allProjects.length)
+    );
+    const uniqueAreas = new Set(allProjects.map((p) => p.area)).size;
+    return {
+      totalUnits,
+      readyUnits,
+      readyPct: Math.round((readyUnits / Math.max(1, totalUnits)) * 100),
+      avgPsf,
+      uniqueAreas,
+      readyProjects: allProjects.filter(
+        (p) => p.status === 'Ready to Move' || p.status === 'Nearing Possession'
+      ).length,
+      buildingProjects: allProjects.filter(
+        (p) => p.status === 'Under Construction' || p.status === 'New Launch'
+      ).length,
+    };
+  }, [allProjects]);
+
   const filteredProjects = useMemo(() => {
     const q = globalSearch.trim().toLowerCase();
-    return PROPERTIES.filter((p) => {
+    return allProjects.filter((p) => {
       const matchStatus =
         statusTab === 'All' ||
-        (statusTab === 'Ready to Move'
+        (statusTab === 'South Bengaluru'
+          ? Boolean(p.southBengaluru) ||
+            /south|jp nagar|kanakapura|banashankari|bannerghatta|begur|bommanahalli|singasandra|harlur|electronic|bommasandra|attibele/i.test(
+              `${p.zone} ${p.area}`
+            )
+          : statusTab === 'Ready to Move'
           ? p.status === 'Ready to Move' || p.status === 'Nearing Possession'
           : p.status === 'Under Construction' || p.status === 'New Launch');
       const matchArea = selectedArea === 'All' || p.area === selectedArea;
@@ -61,7 +107,7 @@ export function ProjectsDashboard() {
         p.skus.some((s) => s.toLowerCase().includes(q));
       return matchStatus && matchArea && matchSearch;
     });
-  }, [globalSearch, statusTab, selectedArea]);
+  }, [allProjects, globalSearch, statusTab, selectedArea]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProjects.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -70,9 +116,9 @@ export function ProjectsDashboard() {
     safePage * PAGE_SIZE
   );
 
-  const mapPins = PROPERTIES.filter((p) => p.featuredInMap);
+  const mapPins = allProjects.filter((p) => p.featuredInMap);
   const activePin: PropertyProject =
-    PROPERTIES.find((p) => p.id === activePinId) || PROPERTIES[0];
+    allProjects.find((p) => p.id === activePinId) || allProjects[0];
 
   const handleStatusChange = (tab: StatusTab) => {
     setStatusTab(tab);
@@ -163,11 +209,11 @@ export function ProjectsDashboard() {
             <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-[#444748]">
               <span className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-[#006d35]" />
-                Ready to Move (38)
+                Ready / Nearing ({metrics.readyProjects})
               </span>
               <span className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-[#d97706]" />
-                Under Construction (104)
+                Building / Launch ({metrics.buildingProjects})
               </span>
             </div>
           </div>
@@ -237,19 +283,19 @@ export function ProjectsDashboard() {
           <div className="flex-1 bg-white p-6 rounded-sm border border-[#c4c7c7]/35 shadow-sm flex flex-col justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-[#444748]">
-                Available Units for Purchase
+                Tracked Available Units
               </p>
               <div className="flex flex-wrap items-baseline gap-2.5 mt-1.5">
                 <span className="text-4xl font-headline font-extrabold text-[#0b1c30] tabular-nums tracking-tight">
-                  1,482
+                  {metrics.totalUnits.toLocaleString('en-IN')}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#005226]">
                   <TrendingUp className="w-3.5 h-3.5" />
-                  142 Projects
+                  {allProjects.length} Projects
                 </span>
               </div>
               <p className="text-xs text-[#747878] mt-1 tabular-nums">
-                Avg. rate ₹10,850/sq.ft · 18 areas covered
+                Avg. rate ₹{metrics.avgPsf.toLocaleString('en-IN')}/sq.ft · {metrics.uniqueAreas} areas covered
               </p>
             </div>
             <div className="h-20 w-full flex items-end gap-1.5">
@@ -271,19 +317,23 @@ export function ProjectsDashboard() {
           <div className="flex-1 bg-white p-6 rounded-sm border border-[#c4c7c7]/35 shadow-sm flex flex-col justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-[#444748]">
-                Ready-to-Move Inventory
+                Ready &amp; Nearing Handover
               </p>
               <div className="flex flex-wrap items-baseline gap-2.5 mt-1.5">
                 <span className="text-4xl font-headline font-extrabold text-[#0b1c30] tabular-nums tracking-tight">
-                  386
+                  {metrics.readyUnits.toLocaleString('en-IN')}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#005226]">
                   <BadgeCheck className="w-3.5 h-3.5" />
-                  26% Ready
+                  {metrics.readyPct}% Near-Term
                 </span>
               </div>
-              <p className="text-xs text-[#747878] mt-1 tabular-nums">
-                Immediate handover · RERA verified stock
+              <p className="text-xs text-[#747878] mt-1 tabular-nums truncate" title={lastFeedRun.sourceLabel}>
+                Last feed: {formatFeedTimestamp(lastFeedRun.timestamp)} ·{' '}
+                <Link href="/admin" className="text-[#006d35] font-semibold hover:underline">
+                  {lastFeedRun.sourceLabel}
+                </Link>
+                {liveProjects.length > 0 ? ` · +${liveProjects.length} live` : ''}
               </p>
             </div>
             <div className="h-20 w-full flex items-end gap-1.5">
@@ -321,6 +371,7 @@ export function ProjectsDashboard() {
               {(
                 [
                   { id: 'All', label: 'All Projects' },
+                  { id: 'South Bengaluru', label: 'South BLR' },
                   { id: 'Ready to Move', label: 'Ready to Move' },
                   { id: 'Under Construction', label: 'Under Construction' },
                 ] as const
@@ -354,8 +405,8 @@ export function ProjectsDashboard() {
                 {selectedArea === 'All' ? 'Filter by Area' : selectedArea}
               </button>
               {areaMenuOpen && (
-                <div className="absolute right-0 mt-1.5 w-48 bg-white border border-[#c4c7c7]/50 rounded-sm shadow-lg py-1 z-30">
-                  {AREAS.map((area) => (
+                <div className="absolute right-0 mt-1.5 w-52 bg-white border border-[#c4c7c7]/50 rounded-sm shadow-lg py-1 z-30 max-h-72 overflow-y-auto custom-scrollbar">
+                  {availableAreas.map((area) => (
                     <button
                       key={area}
                       type="button"
@@ -373,6 +424,15 @@ export function ProjectsDashboard() {
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setDiscoveryOpen(true)}
+              className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-[#006d35] text-white hover:bg-[#005226] transition-colors rounded-sm whitespace-nowrap"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              Gather Live Data
+            </button>
           </div>
         </div>
 
@@ -445,9 +505,14 @@ export function ProjectsDashboard() {
                             <div className="text-xs text-[#444748] flex items-center gap-1.5 flex-wrap">
                               <span>{project.name}</span>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono text-[11px]">
-                                RERA {project.reraId}
+                              <span className="font-mono text-[11px]" title={project.reraId}>
+                                {project.shortRera}
                               </span>
+                              {project.discoveredLive && (
+                                <span className="text-[11px] font-semibold text-[#006d35]">
+                                  · Live Web
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -458,8 +523,19 @@ export function ProjectsDashboard() {
                           {project.area}
                         </div>
                         <div className="text-xs text-[#444748] tabular-nums">
-                          {project.zone} · {project.unitsLeft} Units Left
+                          {project.zone} · {project.unitsLeft} left
+                          {project.totalUnits ? ` of ${project.totalUnits.toLocaleString('en-IN')}` : ''}
                         </div>
+                        {(project.openSpacePct || project.highlightTag) && (
+                          <div className="text-[11px] text-[#006d35] font-medium mt-0.5 truncate max-w-[200px]">
+                            {[
+                              project.openSpacePct ? `${project.openSpacePct}% Open` : '',
+                              project.highlightTag || '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-6 py-4">
@@ -476,6 +552,11 @@ export function ProjectsDashboard() {
                         <div className="text-xs text-[#444748] pl-4 mt-0.5 tabular-nums">
                           {project.completion} · {project.startingPriceLabel}
                         </div>
+                        {project.towerInfo && (
+                          <div className="text-[11px] text-[#747878] pl-4 mt-0.5 truncate max-w-[230px]">
+                            {project.towerInfo}
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-6 py-4">
@@ -488,8 +569,8 @@ export function ProjectsDashboard() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[11px] font-medium text-[#006d35] hover:underline mt-1"
                         >
-                          <ExternalLink className="w-3 h-3" />
-                          {project.transitNote}
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <span>{project.metroDistance || project.transitNote}</span>
                         </a>
                       </td>
 
@@ -545,7 +626,7 @@ export function ProjectsDashboard() {
         {/* Pagination Footer */}
         <div className="px-6 py-4 border-t border-[#c4c7c7]/25 flex flex-wrap justify-between items-center gap-4 text-xs text-[#444748] bg-[#eff4ff]/25">
           <div className="font-medium tabular-nums">
-            Showing {pagedProjects.length} of {filteredProjects.length} tracked projects (142 total across 18 areas)
+            Showing {pagedProjects.length} of {filteredProjects.length} verified K-RERA projects across {metrics.uniqueAreas} Bengaluru corridors
           </div>
           <div className="flex items-center gap-2">
             <button

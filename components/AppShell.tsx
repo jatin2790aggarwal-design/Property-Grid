@@ -18,10 +18,13 @@ import {
   Trash2,
   Calendar,
   ExternalLink,
+  Database,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useEstate } from './EstateContext';
-import { PROPERTIES, INITIAL_NOTIFICATIONS } from '@/lib/properties';
+import { INITIAL_NOTIFICATIONS } from '@/lib/properties';
+import { formatFeedTimestamp } from '@/lib/feed-sources';
+import { LiveDiscoveryDrawer } from './LiveDiscoveryDrawer';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Property Projects', icon: Building2 },
@@ -37,6 +40,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/compare': 'Compare Properties',
   '/floor-plans': 'Floor Plans',
   '/builders': 'Builders Directory',
+  '/admin': 'Feed Admin',
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -44,6 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     globalSearch,
     setGlobalSearch,
+    allProjects,
     compareIds,
     savedIds,
     toggleSaved,
@@ -52,6 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toastMessage,
     savedDrawerOpen,
     setSavedDrawerOpen,
+    lastFeedRun,
   } = useEstate();
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -61,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const notifRef = useRef<HTMLDivElement>(null);
 
   const pageTitle = PAGE_TITLES[pathname] || 'EstateGrid';
-  const savedProperties = PROPERTIES.filter((p) => savedIds.includes(p.id));
+  const savedProperties = allProjects.filter((p) => savedIds.includes(p.id));
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -123,6 +129,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           );
         })}
+        <div className="pt-4 mt-4 border-t border-[#c4c7c7]/30 space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#747878]">
+            Administration
+          </p>
+          <Link
+            href="/admin"
+            onClick={() => setMobileNavOpen(false)}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm font-medium transition-colors whitespace-nowrap ${
+              pathname.startsWith('/admin')
+                ? 'bg-black text-white'
+                : 'text-[#444748] hover:bg-[#dce9ff] hover:text-[#0b1c30]'
+            }`}
+          >
+            <Database
+              className="w-[18px] h-[18px] shrink-0"
+              strokeWidth={pathname.startsWith('/admin') ? 2.2 : 1.75}
+            />
+            <span className="truncate">Feed Admin</span>
+          </Link>
+          <div className="px-3 pt-1.5 text-[11px] leading-snug text-[#747878]">
+            <p className="font-semibold text-[#444748] truncate" title={lastFeedRun.sourceLabel}>
+              {lastFeedRun.sourceLabel}
+            </p>
+            <p className="tabular-nums">{formatFeedTimestamp(lastFeedRun.timestamp)}</p>
+          </div>
+        </div>
       </nav>
 
       <div className="p-4 border-t border-[#c4c7c7]/30 flex items-center gap-3">
@@ -509,6 +541,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </>
         )}
       </AnimatePresence>
+
+      {/* Live Web Data Gathering Drawer */}
+      <LiveDiscoveryDrawer />
 
       {/* Toast Notification */}
       <AnimatePresence>

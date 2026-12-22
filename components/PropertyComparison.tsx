@@ -10,25 +10,25 @@ import {
   Check,
   Map as MapIcon,
 } from 'lucide-react';
-import { PROPERTIES, getStatusTextClass } from '@/lib/properties';
+import { getStatusTextClass } from '@/lib/properties';
 import { useEstate } from './EstateContext';
 
 export function PropertyComparison() {
-  const { compareIds, addToCompare, removeFromCompare } = useEstate();
+  const { allProjects, compareIds, addToCompare, removeFromCompare } = useEstate();
   const [highlightBest, setHighlightBest] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const selectedProjects = useMemo(
     () =>
       compareIds
-        .map((id) => PROPERTIES.find((p) => p.id === id))
+        .map((id) => allProjects.find((p) => p.id === id))
         .filter((p): p is NonNullable<typeof p> => Boolean(p)),
-    [compareIds]
+    [allProjects, compareIds]
   );
 
   const addableProjects = useMemo(
-    () => PROPERTIES.filter((p) => !compareIds.includes(p.id)),
-    [compareIds]
+    () => allProjects.filter((p) => !compareIds.includes(p.id)),
+    [allProjects, compareIds]
   );
 
   // Compute dynamic best values across shortlisted projects
@@ -341,15 +341,93 @@ export function PropertyComparison() {
                 })}
               </tr>
 
-              {/* RERA ID */}
+              {/* Property Type & Highlight */}
               <tr>
                 <td className="p-5 font-bold text-xs text-[#444748] bg-[#eff4ff]/20">
-                  RERA ID
+                  Type &amp; Key Highlight
                 </td>
                 {selectedProjects.map((p) => (
                   <td
                     key={p.id}
-                    className="p-5 border-l border-[#c4c7c7]/25 font-mono text-xs text-[#444748]"
+                    className="p-5 border-l border-[#c4c7c7]/25 text-xs"
+                  >
+                    <div className="font-semibold text-[#0b1c30]">
+                      {p.projectType || 'Apartment'}
+                    </div>
+                    <div className="text-[#006d35] mt-0.5">
+                      {p.highlightTag || p.landArea || '—'}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+
+              {/* Total Units & Density */}
+              <tr>
+                <td className="p-5 font-bold text-xs text-[#444748] bg-[#eff4ff]/20">
+                  Total Units &amp; Structure
+                </td>
+                {selectedProjects.map((p) => (
+                  <td
+                    key={p.id}
+                    className="p-5 border-l border-[#c4c7c7]/25 text-xs tabular-nums"
+                  >
+                    <div className="font-semibold text-[#0b1c30]">
+                      {p.totalUnits
+                        ? `${p.totalUnits.toLocaleString('en-IN')} Residences`
+                        : '—'}
+                      {p.densityUnitsPerAcre ? ` · ${p.densityUnitsPerAcre}/acre` : ''}
+                    </div>
+                    <div className="text-[#444748] mt-0.5">
+                      {p.towerInfo || p.landArea || '—'}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+
+              {/* Open Space & Carpet Ratio */}
+              <tr>
+                <td className="p-5 font-bold text-xs text-[#444748] bg-[#eff4ff]/20">
+                  Open Space &amp; Efficiency
+                </td>
+                {selectedProjects.map((p) => {
+                  const maxOpen = Math.max(
+                    ...selectedProjects.map((sp) => sp.openSpacePct ?? 0)
+                  );
+                  const isBestOpen = Boolean(
+                    maxOpen > 0 && p.openSpacePct && p.openSpacePct === maxOpen
+                  );
+                  return (
+                    <td
+                      key={p.id}
+                      className={`p-5 border-l border-[#c4c7c7]/25 text-xs tabular-nums ${bestCellClass(
+                        isBestOpen
+                      )}`}
+                    >
+                      <div className="font-semibold text-[#0b1c30] inline-flex items-center gap-1.5">
+                        <span>{p.openSpacePct ? `${p.openSpacePct}% Open Space` : '—'}</span>
+                        {highlightBest && isBestOpen && (
+                          <Check className="w-3.5 h-3.5 text-[#006d35]" />
+                        )}
+                      </div>
+                      <div className="text-[#444748] mt-0.5">
+                        {p.carpetRatioPct
+                          ? `~${p.carpetRatioPct}% Carpet Efficiency`
+                          : 'Standard SBA/Carpet'}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+
+              {/* RERA ID */}
+              <tr>
+                <td className="p-5 font-bold text-xs text-[#444748] bg-[#eff4ff]/20">
+                  K-RERA Registration
+                </td>
+                {selectedProjects.map((p) => (
+                  <td
+                    key={p.id}
+                    className="p-5 border-l border-[#c4c7c7]/25 font-mono text-[11px] text-[#444748] break-all"
                   >
                     {p.reraId}
                   </td>
@@ -359,11 +437,16 @@ export function PropertyComparison() {
               {/* Location & Transit */}
               <tr>
                 <td className="p-5 font-bold text-xs text-[#444748] bg-[#eff4ff]/20">
-                  Location &amp; Transit
+                  Metro &amp; Location
                 </td>
                 {selectedProjects.map((p) => (
                   <td key={p.id} className="p-5 border-l border-[#c4c7c7]/25">
-                    <div className="text-xs font-medium text-[#0b1c30]">
+                    {p.metroDistance && (
+                      <div className="text-xs font-semibold text-[#0b1c30]">
+                        {p.metroDistance}
+                      </div>
+                    )}
+                    <div className="text-xs font-medium text-[#444748] mt-0.5">
                       {p.transitNote}
                     </div>
                     <a

@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  PROPERTIES,
   STAMP_DUTY_STATES,
   formatInrShort,
   getBuilderBadgeClass,
@@ -46,17 +45,17 @@ function FloorPlanViewerInner({
   paramProject: string | null;
   paramSku: string | null;
 }) {
-  const { addToCompare, savedIds, toggleSaved, addVisit } = useEstate();
+  const { allProjects, addToCompare, savedIds, toggleSaved, addVisit } = useEstate();
 
   const [projectId, setProjectId] = useState<string>(
-    paramProject && PROPERTIES.some((p) => p.id === paramProject)
+    paramProject && allProjects.some((p) => p.id === paramProject)
       ? paramProject
       : 'prestige-park-grove'
   );
 
   const project = useMemo(
-    () => PROPERTIES.find((p) => p.id === projectId) || PROPERTIES[0],
-    [projectId]
+    () => allProjects.find((p) => p.id === projectId) || allProjects[0],
+    [allProjects, projectId]
   );
 
   const availableSkuKeys = useMemo(
@@ -93,7 +92,7 @@ function FloorPlanViewerInner({
     Object.values(project.floorPlans)[0];
 
   const handleProjectSwitch = (nextId: string) => {
-    const next = PROPERTIES.find((p) => p.id === nextId);
+    const next = allProjects.find((p) => p.id === nextId);
     if (!next) return;
     setProjectId(next.id);
     setSelectedSku(next.defaultSku);
@@ -198,7 +197,7 @@ function FloorPlanViewerInner({
                 aria-label="Select property project"
                 className="font-headline font-extrabold text-lg sm:text-xl text-[#0b1c30] bg-transparent pr-6 focus:outline-none cursor-pointer"
               >
-                {PROPERTIES.map((p) => (
+                {allProjects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} · {p.area}
                   </option>
@@ -242,6 +241,19 @@ function FloorPlanViewerInner({
               <h1 className="font-headline font-bold text-lg text-[#0b1c30] mt-0.5 tabular-nums">
                 {currentPlan.typeCode} · {currentPlan.superBuiltUpSqft.toLocaleString('en-IN')} sq.ft Super Built-Up
               </h1>
+              {(project.landArea || project.totalUnits || project.openSpacePct || project.metroDistance) && (
+                <p className="text-[11px] text-[#006d35] font-medium mt-1 tabular-nums">
+                  {[
+                    project.projectType || '',
+                    project.landArea || '',
+                    project.totalUnits ? `${project.totalUnits.toLocaleString('en-IN')} units` : '',
+                    project.openSpacePct ? `${project.openSpacePct}% open space` : '',
+                    project.metroDistance || '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#444748] bg-[#eff4ff] px-3 py-1.5 rounded-sm whitespace-nowrap">
               <Compass className="w-3.5 h-3.5 text-black" />

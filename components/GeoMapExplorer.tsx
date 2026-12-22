@@ -14,22 +14,15 @@ import {
   SlidersHorizontal,
   ArrowLeftRight,
   Bookmark,
+  Globe,
 } from 'lucide-react';
 import {
-  PROPERTIES,
   ALL_SKUS,
+  BUILDERS,
   getStatusTextClass,
   type SkuType,
 } from '@/lib/properties';
 import { useEstate } from './EstateContext';
-
-const BUILDER_FILTERS = [
-  { id: 'All', label: 'All Builders' },
-  { id: 'Prestige Group', label: 'Prestige Group' },
-  { id: 'Sobha Limited', label: 'Sobha Limited' },
-  { id: 'Brigade Group', label: 'Brigade Group' },
-  { id: 'Godrej Properties', label: 'Godrej Properties' },
-];
 
 export function GeoMapExplorer() {
   const searchParams = useSearchParams();
@@ -38,10 +31,19 @@ export function GeoMapExplorer() {
 }
 
 function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
-  const { globalSearch, setGlobalSearch, compareIds, toggleCompare, savedIds, toggleSaved } =
-    useEstate();
+  const {
+    allProjects,
+    globalSearch,
+    setGlobalSearch,
+    compareIds,
+    toggleCompare,
+    savedIds,
+    toggleSaved,
+    setDiscoveryOpen,
+  } = useEstate();
 
   const [activeBuilder, setActiveBuilder] = useState<string>(initialBuilder);
+  const [southOnly, setSouthOnly] = useState(false);
   const [activeSku, setActiveSku] = useState<'All' | SkuType>('All');
   const [areaSearch, setAreaSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>('prestige-park-grove');
@@ -49,16 +51,28 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
 
   const builderCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    PROPERTIES.forEach((p) => {
+    allProjects.forEach((p) => {
       counts[p.builder] = (counts[p.builder] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [allProjects]);
+
+  const builderOptions = useMemo(() => {
+    const names = new Set<string>(BUILDERS.map((b) => b.name));
+    allProjects.forEach((p) => names.add(p.builder));
+    return Array.from(names).filter((name) => (builderCounts[name] || 0) > 0);
+  }, [allProjects, builderCounts]);
 
   const filtered = useMemo(() => {
     const term = (areaSearch || globalSearch).trim().toLowerCase();
-    return PROPERTIES.filter((p) => {
+    return allProjects.filter((p) => {
       const matchBuilder = activeBuilder === 'All' || p.builder === activeBuilder;
+      const matchSouth =
+        !southOnly ||
+        Boolean(p.southBengaluru) ||
+        /south|jp nagar|kanakapura|banashankari|bannerghatta|begur|bommanahalli|singasandra|harlur|electronic|bommasandra|attibele/i.test(
+          `${p.zone} ${p.area}`
+        );
       const matchSku = activeSku === 'All' || p.skus.includes(activeSku);
       const matchTerm =
         !term ||
@@ -66,15 +80,17 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
         p.builder.toLowerCase().includes(term) ||
         p.area.toLowerCase().includes(term) ||
         p.zone.toLowerCase().includes(term) ||
+        p.reraId.toLowerCase().includes(term) ||
+        (p.metroDistance || '').toLowerCase().includes(term) ||
         p.skus.some((s) => s.toLowerCase().includes(term));
-      return matchBuilder && matchSku && matchTerm;
+      return matchBuilder && matchSouth && matchSku && matchTerm;
     });
-  }, [activeBuilder, activeSku, areaSearch, globalSearch]);
+  }, [allProjects, activeBuilder, southOnly, activeSku, areaSearch, globalSearch]);
 
   const selectedProperty = useMemo(() => {
     const inFiltered = filtered.find((p) => p.id === selectedId);
-    return inFiltered || filtered[0] || PROPERTIES[0];
-  }, [filtered, selectedId]);
+    return inFiltered || filtered[0] || allProjects[0];
+  }, [allProjects, filtered, selectedId]);
 
   const isSelectedCompared = compareIds.includes(selectedProperty.id);
   const isSelectedSaved = savedIds.includes(selectedProperty.id);
@@ -83,26 +99,44 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
       {/* Builder & SKU Filter Bar */}
       <section className="bg-white p-4 rounded-sm shadow-sm border border-[#c4c7c7]/35 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-[#444748] mr-1">Builder:</span>
-          {BUILDER_FILTERS.map((b) => {
-            const active = activeBuilder === b.id;
-            const count = b.id === 'All' ? PROPERTIES.length : builderCounts[b.id] || 0;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => setActiveBuilder(b.id)}
-                className={`px-3 py-1.5 text-xs rounded-sm transition-colors whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-black text-white font-bold'
-                    : 'bg-[#eff4ff] text-[#0b1c30] hover:bg-[#dce9ff] font-medium'
-                }`}
-              >
-                {b.label} ({count})
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label htmlFor="mapBuilderSelect" className="text-xs font-bold text-[#444748]">
+            Builder:
+          </label>
+          <select
+            id="mapBuilderSelect"
+            value={activeBuilder}
+            onChange={(e) => setActiveBuilder(e.target.value)}
+            className="bg-[#eff4ff] border border-[#c4c7c7]/60 rounded-sm py-1.5 px-3 text-xs font-semibold text-[#0b1c30] focus:outline-none focus:border-black"
+          >
+            <option value="All">All Builders ({allProjects.length})</option>
+            {builderOptions.map((name) => (
+              <option key={name} value={name}>
+                {name} ({builderCounts[name] || 0})
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setSouthOnly((prev) => !prev)}
+            className={`px-3 py-1.5 text-xs rounded-sm transition-colors whitespace-nowrap shrink-0 ${
+              southOnly
+                ? 'bg-black text-white font-bold'
+                : 'bg-[#eff4ff] text-[#0b1c30] hover:bg-[#dce9ff] font-medium'
+            }`}
+          >
+            South BLR Only
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDiscoveryOpen(true)}
+            className="px-3 py-1.5 text-xs font-bold rounded-sm bg-[#006d35] text-white hover:bg-[#005226] transition-colors whitespace-nowrap flex items-center gap-1.5"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            Gather More
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1 border border-[#c4c7c7]/50 rounded-sm p-0.5 text-xs">
@@ -263,9 +297,22 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
                 </div>
               </div>
 
-              <p className="text-xs text-[#444748] font-medium tabular-nums">
-                SKUs: {selectedProperty.skus.join(' · ')}
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs text-[#444748] font-medium tabular-nums">
+                  SKUs: {selectedProperty.skus.join(' · ')}
+                </p>
+                {(selectedProperty.totalUnits || selectedProperty.openSpacePct || selectedProperty.metroDistance) && (
+                  <p className="text-[11px] text-[#006d35] font-medium tabular-nums">
+                    {[
+                      selectedProperty.totalUnits ? `${selectedProperty.totalUnits.toLocaleString('en-IN')} units` : '',
+                      selectedProperty.openSpacePct ? `${selectedProperty.openSpacePct}% open space` : '',
+                      selectedProperty.metroDistance || '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+              </div>
 
               <div className="flex items-center gap-2 pt-0.5">
                 <Link

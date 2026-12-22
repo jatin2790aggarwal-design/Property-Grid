@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -85,6 +85,33 @@ function FloorPlanViewerInner({
   const [visitorName, setVisitorName] = useState('Alex Morgan');
   const [visitorPhone, setVisitorPhone] = useState('');
   const [visitSubmitted, setVisitSubmitted] = useState(false);
+  const blueprintSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handlePointerDown(e: MouseEvent) {
+      if (
+        selectedRoom &&
+        blueprintSectionRef.current &&
+        !blueprintSectionRef.current.contains(e.target as Node)
+      ) {
+        setSelectedRoom(null);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setVisitOpen(false);
+        setSelectedRoom(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedRoom]);
 
   const currentPlan =
     project.floorPlans[selectedSku] ||
@@ -230,7 +257,10 @@ function FloorPlanViewerInner({
       </section>
 
       {/* Main Split: 2D Architectural Blueprint + Specifications */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div
+        ref={blueprintSectionRef}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+      >
         {/* Left 8 Cols: Architectural Floor Plan Canvas */}
         <div className="lg:col-span-8 bg-white rounded-sm shadow-sm border border-[#c4c7c7]/35 p-5 sm:p-6 flex flex-col justify-between min-h-[540px]">
           <div className="flex flex-wrap items-start justify-between gap-3">

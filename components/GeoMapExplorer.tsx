@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -15,6 +15,7 @@ import {
   ArrowLeftRight,
   Bookmark,
   Globe,
+  X,
 } from 'lucide-react';
 import {
   ALL_SKUS,
@@ -46,8 +47,39 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
   const [southOnly, setSouthOnly] = useState(false);
   const [activeSku, setActiveSku] = useState<'All' | SkuType>('All');
   const [areaSearch, setAreaSearch] = useState('');
-  const [selectedId, setSelectedId] = useState<string>('prestige-park-grove');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const detailPopupRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!selectedId) return;
+
+    function handlePointerDown(e: MouseEvent) {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        detailPopupRef.current &&
+        !detailPopupRef.current.contains(target) &&
+        !target.closest('[data-map-pin="true"]') &&
+        !target.closest('[data-project-item="true"]')
+      ) {
+        setSelectedId(null);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setSelectedId(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedId]);
 
   const builderCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -88,12 +120,16 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
   }, [allProjects, activeBuilder, southOnly, activeSku, areaSearch, globalSearch]);
 
   const selectedProperty = useMemo(() => {
-    const inFiltered = filtered.find((p) => p.id === selectedId);
-    return inFiltered || filtered[0] || allProjects[0];
-  }, [allProjects, filtered, selectedId]);
+    if (!selectedId) return null;
+    return filtered.find((p) => p.id === selectedId) || null;
+  }, [filtered, selectedId]);
 
-  const isSelectedCompared = compareIds.includes(selectedProperty.id);
-  const isSelectedSaved = savedIds.includes(selectedProperty.id);
+  const isSelectedCompared = selectedProperty
+    ? compareIds.includes(selectedProperty.id)
+    : false;
+  const isSelectedSaved = selectedProperty
+    ? savedIds.includes(selectedProperty.id)
+    : false;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto w-full">
@@ -211,14 +247,17 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
           {/* Interactive Price Pins */}
           <div className="absolute inset-0 z-10">
             {filtered.map((prop) => {
-              const isSelected = prop.id === selectedProperty.id;
+              const isSelected = selectedProperty?.id === prop.id;
               const isReady =
                 prop.status === 'Ready to Move' || prop.status === 'Nearing Possession';
               return (
                 <button
                   key={prop.id}
                   type="button"
-                  onClick={() => setSelectedId(prop.id)}
+                  data-map-pin="true"
+                  onClick={() =>
+                    setSelectedId((prev) => (prev === prop.id ? null : prop.id))
+                  }
                   style={{ left: `${prop.mapX}%`, top: `${prop.mapY}%` }}
                   className={`absolute -translate-x-1/2 -translate-y-full flex flex-col items-center transition-transform duration-150 ${
                     isSelected ? 'scale-110 z-30' : 'hover:scale-105 z-10'
@@ -249,9 +288,12 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
             })}
           </div>
 
-          {/* Floating Detail Card (Bottom-Left) */}
-          {filtered.length > 0 && (
-            <div className="absolute bottom-4 left-4 right-16 sm:right-auto sm:w-[390px] z-20 bg-white rounded-sm shadow-xl border border-[#c4c7c7]/50 p-4 space-y-3">
+          {/* Floating Detail Card (Bottom-Left, shown only after clicking a site) */}
+          {selectedProperty && (
+            <div
+              ref={detailPopupRef}
+              className="absolute bottom-4 left-4 right-16 sm:right-auto sm:w-[390px] z-20 bg-white rounded-sm shadow-xl border border-[#c4c7c7]/50 p-4 space-y-3"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#006d35]">
@@ -267,13 +309,23 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
                     </span>
                   </p>
                 </div>
-                <span
-                  className={`px-2 py-0.5 text-[11px] font-bold rounded-sm whitespace-nowrap shrink-0 ${getStatusTextClass(
-                    selectedProperty.status
-                  )}`}
-                >
-                  {selectedProperty.status}
-                </span>
+                <div className="flex items-start gap-1.5 shrink-0">
+                  <span
+                    className={`px-2 py-0.5 text-[11px] font-bold rounded-sm whitespace-nowrap shrink-0 ${getStatusTextClass(
+                      selectedProperty.status
+                    )}`}
+                  >
+                    {selectedProperty.status}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    aria-label="Close site details"
+                    className="p-0.5 text-[#747878] hover:text-black rounded-sm"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-xs border-y border-[#c4c7c7]/25 py-2.5">
@@ -429,12 +481,15 @@ function GeoMapExplorerInner({ initialBuilder }: { initialBuilder: string }) {
               </div>
             ) : (
               filtered.map((prop) => {
-                const isSelected = prop.id === selectedProperty.id;
+                const isSelected = selectedProperty?.id === prop.id;
                 return (
                   <button
                     key={prop.id}
                     type="button"
-                    onClick={() => setSelectedId(prop.id)}
+                    data-project-item="true"
+                    onClick={() =>
+                      setSelectedId((prev) => (prev === prop.id ? null : prop.id))
+                    }
                     className={`w-full text-left p-4 transition-colors space-y-2 block ${
                       isSelected
                         ? 'bg-[#eff4ff] ring-1 ring-inset ring-black/20'

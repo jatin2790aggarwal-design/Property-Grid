@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
   MapPin,
@@ -17,6 +17,28 @@ export function PropertyComparison() {
   const { allProjects, compareIds, addToCompare, removeFromCompare } = useEstate();
   const [highlightBest, setHighlightBest] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+
+    function handlePointerDown(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setPickerOpen(false);
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [pickerOpen]);
 
   const selectedProjects = useMemo(
     () =>
@@ -68,7 +90,7 @@ export function PropertyComparison() {
             <span>Highlight Best Values</span>
           </label>
 
-          <div className="relative">
+          <div ref={pickerRef} className="relative">
             <button
               type="button"
               disabled={compareIds.length >= 4}

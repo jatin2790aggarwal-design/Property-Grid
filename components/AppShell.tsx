@@ -75,9 +75,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setNotifOpen(false);
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setHelpOpen(false);
+        setSavedDrawerOpen(false);
+        setMobileNavOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [setSavedDrawerOpen]);
 
   const SidebarContent = (
     <div className="flex flex-col h-full">

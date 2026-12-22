@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Globe,
@@ -94,6 +94,15 @@ export function LiveDiscoveryDrawer() {
   const [citations, setCitations] = useState<Citation[]>([]);
   const [lastQuery, setLastQuery] = useState<string | null>(null);
   const [lastTime, setLastTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!discoveryOpen) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setDiscoveryOpen(false);
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [discoveryOpen, setDiscoveryOpen]);
 
   const existingNames = new Set(allProjects.map((p) => p.name.toLowerCase()));
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Map as MapIcon,
@@ -17,6 +17,7 @@ import {
   Check,
   ExternalLink,
   Globe,
+  X,
 } from 'lucide-react';
 import {
   AREAS,
@@ -52,7 +53,47 @@ export function ProjectsDashboard() {
   const [areaMenuOpen, setAreaMenuOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(1);
-  const [activePinId, setActivePinId] = useState<string>('prestige-park-grove');
+  const [activePinId, setActivePinId] = useState<string | null>(null);
+  const pinPopupRef = useRef<HTMLDivElement>(null);
+  const areaMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handlePointerDown(e: MouseEvent) {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      if (
+        activePinId &&
+        pinPopupRef.current &&
+        !pinPopupRef.current.contains(target) &&
+        !target.closest('[data-map-pin="true"]')
+      ) {
+        setActivePinId(null);
+      }
+
+      if (
+        areaMenuOpen &&
+        areaMenuRef.current &&
+        !areaMenuRef.current.contains(target)
+      ) {
+        setAreaMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setActivePinId(null);
+        setAreaMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activePinId, areaMenuOpen]);
 
   const availableAreas = useMemo(() => {
     const dynamic = Array.from(new Set(allProjects.map((p) => p.area)));
@@ -117,8 +158,9 @@ export function ProjectsDashboard() {
   );
 
   const mapPins = allProjects.filter((p) => p.featuredInMap);
-  const activePin: PropertyProject =
-    allProjects.find((p) => p.id === activePinId) || allProjects[0];
+  const activePin: PropertyProject | null = activePinId
+    ? allProjects.find((p) => p.id === activePinId) || null
+    : null;
 
   const handleStatusChange = (tab: StatusTab) => {
     setStatusTab(tab);
@@ -171,14 +213,17 @@ export function ProjectsDashboard() {
 
             {/* Interactive Property Pins */}
             {mapPins.map((pin) => {
-              const isSelected = pin.id === activePin.id;
+              const isSelected = activePin?.id === pin.id;
               const isReady =
                 pin.status === 'Ready to Move' || pin.status === 'Nearing Possession';
               return (
                 <button
                   key={pin.id}
                   type="button"
-                  onClick={() => setActivePinId(pin.id)}
+                  data-map-pin="true"
+                  onClick={() =>
+                    setActivePinId((prev) => (prev === pin.id ? null : pin.id))
+                  }
                   style={{ left: `${pin.mapX}%`, top: `${pin.mapY}%` }}
                   aria-label={`Select ${pin.name} in ${pin.area}`}
                   className={`absolute -translate-x-1/2 -translate-y-full z-20 transition-transform duration-150 ${
@@ -227,34 +272,49 @@ export function ProjectsDashboard() {
             Explore Full Map
           </Link>
 
-          {/* Bottom-Left Active Pin Info Card */}
-          <div className="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-sm border border-[#c4c7c7]/50 shadow-md rounded-sm p-3.5 w-[270px] sm:w-72 space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#006d35] truncate">
-                  {activePin.builder}
-                </p>
-                <p className="text-sm font-bold text-[#0b1c30] truncate">
-                  {activePin.name}
-                </p>
-                <p className="text-xs text-[#444748] truncate">
-                  {activePin.area} · {activePin.skus.slice(0, 3).join(', ')}
-                </p>
+          {/* Bottom-Left Active Pin Info Card (shown only after clicking a pin) */}
+          {activePin && (
+            <div
+              ref={pinPopupRef}
+              className="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur-sm border border-[#c4c7c7]/50 shadow-md rounded-sm p-3.5 w-[270px] sm:w-72 space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-[#006d35] truncate">
+                    {activePin.builder}
+                  </p>
+                  <p className="text-sm font-bold text-[#0b1c30] truncate">
+                    {activePin.name}
+                  </p>
+                  <p className="text-xs text-[#444748] truncate">
+                    {activePin.area} · {activePin.skus.slice(0, 3).join(', ')}
+                  </p>
+                </div>
+                <div className="flex items-start gap-1.5 shrink-0">
+                  <span className="text-xs font-mono font-semibold text-[#0b1c30] tabular-nums whitespace-nowrap pt-0.5">
+                    {activePin.startingPriceLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActivePinId(null)}
+                    aria-label="Close site details"
+                    className="p-0.5 text-[#747878] hover:text-black rounded-sm"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-              <span className="text-xs font-mono font-semibold text-[#0b1c30] tabular-nums whitespace-nowrap">
-                {activePin.startingPriceLabel}
-              </span>
+              <div className="flex items-center justify-between pt-2 border-t border-[#c4c7c7]/25 text-xs">
+                <span className="text-[#444748] truncate">{activePin.completion}</span>
+                <Link
+                  href={`/floor-plans?project=${activePin.id}&sku=${activePin.defaultSku}`}
+                  className="font-bold text-black hover:underline whitespace-nowrap"
+                >
+                  Floor Plan
+                </Link>
+              </div>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-[#c4c7c7]/25 text-xs">
-              <span className="text-[#444748] truncate">{activePin.completion}</span>
-              <Link
-                href={`/floor-plans?project=${activePin.id}&sku=${activePin.defaultSku}`}
-                className="font-bold text-black hover:underline whitespace-nowrap"
-              >
-                Floor Plan
-              </Link>
-            </div>
-          </div>
+          )}
 
           {/* Bottom-Right Zoom Controls */}
           <div className="absolute bottom-4 right-4 z-20 flex flex-col gap-1">
@@ -395,7 +455,7 @@ export function ProjectsDashboard() {
             </div>
 
             {/* Area Filter Dropdown */}
-            <div className="relative">
+            <div ref={areaMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setAreaMenuOpen((o) => !o)}
